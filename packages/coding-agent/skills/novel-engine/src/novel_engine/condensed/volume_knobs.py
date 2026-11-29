@@ -17,6 +17,7 @@ from .contracts import digest
 from .concept_terms import _load_concepts, _DEFAULT_CONCEPT_PATH
 
 _CONFIG = Path(__file__).resolve().parent.parent / "config" / "quality_config.json"
+_VOLUMES = Path(__file__).resolve().parent.parent / "config" / "planning" / "volumes.json"
 
 
 def load_quality_config() -> dict:
@@ -58,7 +59,52 @@ def select_knobs(volume: dict, stage: int) -> tuple[dict, dict]:
         return knob_rules.evaluate_knob_rules(volume, stage, config["knob_rules"])
     knob_set = dict(knob_set_for_stage(stage))
     rationale = {"bible_field": "world", "climax_chapter": volume.get("climax_chapter"), "stage": stage}
+
     return knob_set, rationale
+
+def load_volumes(path=None) -> list[dict]:
+    """The shipped `config/planning/volumes.json` volume list (single source).
+    Missing file / malformed JSON -> [] (no volume coverage, not a crash).
+    Read by `knob_set_for_chapter` (C8) — the volumes lookup that lived inline
+    in `dual_check._active_knob_set_for_chapter` moved here (de-duplication)."""
+    p = Path(path) if path is not None else _VOLUMES
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    return [v for v in (data.get("volumes") or []) if isinstance(v, dict)]
+
+
+def knob_set_for_chapter(chapter: int) -> tuple[dict, dict] | None:
+    """C8: the chapter-scoped knob pick for a concrete chapter number.
+
+    Locates the volume whose `chapter_range` covers `chapter` (a chapter
+    outside every volume -> None, the existing spec=None back-compat path),
+    then evaluates that volume's `knob_rules` WITH the chapter (C7), so the
+    chapter-scoped conditions (`chapter_max`/`chapter_min`) can fire:
+    quality_config.json's `v1-golden-window` rule (when={chapter_max:10,
+    stage:1}) picks {爽点4,钩子4,压抑2} for ch1–10. No `knob_rules` block ->
+    the v0 per-stage fixed knob_set (byte-identical regression guard).
+    Returns `(knob_set, rationale)`; the rationale carries the versioned
+    rules metadata for logging / the knobs read surface — it is NEVER
+    persisted into verdicts (a verdict stores only `knob_set_hash`)."""
+    for volume in load_volumes():
+        start, end = volume.get("chapter_range", [0, 0])
+        if start <= chapter <= end:
+            stage = stage_for(chapter)
+            config = load_quality_config()
+            if "knob_rules" in config:
+                # Lazy import: knob_rules imports volume_knobs (circular).
+                from . import knob_rules
+                return knob_rules.evaluate_knob_rules(volume, stage, config["knob_rules"], chapter=chapter)
+            knob_set = dict(knob_set_for_stage(stage))
+            rationale = {"bible_field": "world", "climax_chapter": volume.get("climax_chapter"), "stage": stage}
+            return knob_set, rationale
+    return None
 
 
 def select_knobs_for_volume(volume: dict) -> list[tuple[dict, dict, list[int]]]:

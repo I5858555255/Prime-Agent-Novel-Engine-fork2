@@ -29,14 +29,17 @@ from . import quality_store
 
 
 # Block classes that may be marked verified with a documented waiver (the
-# content itself is acceptable; only a stage-forbidden term or an infant
-# self-analysis phrase slipped through). Word-count / metadata / beat-coverage
-# blocks are never waivable.
-WAIVABLE_CHECKS = {"cognition_boundary", "infant_self_awareness"}
+# content itself is acceptable; only a stage-forbidden term, an infant
+# self-analysis phrase, or a climax payoff whose verbatim signature the
+# model could not manufacture (satisfaction.payoff_hard_block marks it
+# waivable by design) slipped through). Word-count / metadata /
+# beat-coverage blocks are never waivable.
+WAIVABLE_CHECKS = {"cognition_boundary", "infant_self_awareness", "payoff_not_ignited"}
 
 
 def mark_verified(package: Path, program_report: Path, llm_report: Path | None = None,
-                  waiver: Path | None = None, store=None, chapter: int | None = None) -> dict:
+                  waiver: Path | None = None, store=None, chapter: int | None = None,
+                  reason: str = "") -> dict:
     manifest_path = package / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     report = json.loads(program_report.read_text(encoding="utf-8"))
@@ -94,6 +97,13 @@ def mark_verified(package: Path, program_report: Path, llm_report: Path | None =
 
     manifest["external_expansion_verified"] = True
     manifest["verification"] = verification
+    # 提交 B: symmetric verify-record in the manifest's audit trail (schema
+    # matches the unverify records written by runner.cmd_unverify, so a
+    # re-expansion's unverify->verify pair is auditable in one list).
+    manifest.setdefault("verification_history", []).append({
+        "at": verification["marked_at"], "action": "verify",
+        "reason": reason or "mark-verified",
+        "verification_sha256": hashlib.sha256(dumps(verification).encode()).hexdigest()})
     manifest_path.write_text(dumps(manifest), encoding="utf-8")
     return manifest
 

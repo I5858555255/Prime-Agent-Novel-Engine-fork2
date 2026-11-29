@@ -82,3 +82,7 @@ pip-wheel-metadata/
 # Test-run temp dirs and learned-synonym backups (regenerated per run)
 packages/coding-agent/skills/novel-engine/src/novel_engine/.test_tmp/
 packages/coding-agent/skills/novel-engine/src/novel_engine/config/synonym_learned.bak
+
+# 公开收集的文网文提示词/参考资料（3 子文件夹，含 24MB PDF + 3MB DOCX）——保持外部不入库
+# 大文件无 git-lfs，24MB 进历史=永久膨胀；只做 docs/参考方法-*.md 提炼来源（见 设计文档 块 4）
+新建文件夹/

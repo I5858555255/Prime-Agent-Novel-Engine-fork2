@@ -496,3 +496,117 @@ def test_ledger_head(tmp_path):
     record_migration(store.db, "quality_schema_v2", 1, 2)
     assert ledger_head(store.db) == 2
     store.close()
+
+
+# === C11: chapter-scoped knob rules (golden-opening 4/4/2 window, Q2=b) ===
+GOLDEN_KNOB_CONFIG = json.dumps({
+    "enable_quality": True,
+    "knob_sets": [
+        {"stage": 1, "knob_set": {"爽点": 3, "钩子": 3, "压抑": 2}},
+        {"stage": 2, "knob_set": {"爽点": 4, "钩子": 4, "压抑": 3}},
+        {"stage": 1, "knob_set": {"爽点": 4, "钩子": 4, "压抑": 2}},
+    ],
+    "knob_rules": {
+        "rules_ver": "v1-golden-window",
+        "rules": [
+            {"id": "golden-opening-window",
+             "when": {"chapter_max": 10, "stage": 1},
+             "knob_set": {"爽点": 4, "钩子": 4, "压抑": 2}},
+        ],
+        "fallback_stage_knobs": True,
+    },
+}, ensure_ascii=False)
+GOLDEN_WINDOW = {"爽点": 4, "钩子": 4, "压抑": 2}
+V01_LIKE = {"id": "V01", "title": "synthetic", "chapter_range": [1, 316],
+            "theme": "凡人视角", "core_conflicts": ["c"],
+            "climax_chapter": 316, "climax_description": "d"}
+
+
+def test_c11_chapter_rule_hit_ch_le_10(tmp_path, monkeypatch):
+    """chapter_max=10 rule fires for ch5 (stage 1) -> the golden 4/4/2 set."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed.knob_rules import evaluate_knob_rules
+    ks, rat = evaluate_knob_rules(V01_LIKE, 1, json.loads(GOLDEN_KNOB_CONFIG)["knob_rules"],
+                                  chapter=5)
+    assert ks == GOLDEN_WINDOW
+    assert rat["matched_rule"] == "golden-opening-window"
+    assert rat["rules_ver"] == "v1-golden-window" and rat["stage"] == 1
+
+
+def test_c11_chapter_rule_miss_ch_11_plus_falls_back(tmp_path, monkeypatch):
+    """ch11+ (chapter_max not met) falls back to the stage-1 3/3/2 fixed set."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed.knob_rules import evaluate_knob_rules
+    ks, rat = evaluate_knob_rules(V01_LIKE, 1, json.loads(GOLDEN_KNOB_CONFIG)["knob_rules"],
+                                  chapter=15)
+    assert ks == V0_STAGE1
+    assert rat["matched_rule"] == "stage-fallback"
+
+
+def test_c11_volume_level_stays_v0_when_chapter_is_none(tmp_path, monkeypatch):
+    """select_knobs / select_knobs_for_volume never pass a chapter: a
+    chapter_max condition is judged NOT satisfied, so the V01 stage-1
+    volume-level path stays 3/3/2 with `knob_rules` present (byte-stable,
+    the C11 regression guard)."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed.volume_knobs import select_knobs, select_knobs_for_volume
+    ks, rat = select_knobs(V01_LIKE, 1)
+    assert ks == V0_STAGE1 and rat["matched_rule"] == "stage-fallback"
+    emitted = select_knobs_for_volume(V01_LIKE)
+    # V01 [1,316] spans the real regime boundaries [6,15,20,25] -> 5 segments,
+    # all stage 1 -> all the fixed 3/3/2 set (the golden rule never fires).
+    assert [seg for _, _, seg in emitted] == [[1, 5], [6, 14], [15, 19], [20, 24], [25, 316]]
+    assert all(entry[0] == V0_STAGE1 for entry in emitted)
+
+
+def test_c11_knob_set_for_stage_first_match_unaffected(tmp_path, monkeypatch):
+    """The tail-appended 4/4/2 knob_sets entry does not change first-match:
+    stage 1 -> 3/3/2, stage 2 -> 4/4/3 (byte-stable for the stage paths)."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed.volume_knobs import knob_set_for_stage
+    assert knob_set_for_stage(1) == V0_STAGE1
+    assert knob_set_for_stage(2) == V0_STAGE2
+
+
+def test_c11_knob_set_for_chapter_end_to_end(tmp_path, monkeypatch):
+    """C8 entry point: ch10 -> golden 4/4/2; ch15 (same volume) -> stage-1
+    fallback; the new 4/4/2 tier hash resolves through the qc/status
+    hash_to_knob table (built by iterating `knob_sets` — the tail-appended
+    entry keeps the hash non-orphan)."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed import volume_knobs
+    monkeypatch.setattr(volume_knobs, "load_volumes",
+                       lambda path=None: [V01_LIKE])
+    ks10, rat10 = volume_knobs.knob_set_for_chapter(10)
+    assert ks10 == GOLDEN_WINDOW and rat10["matched_rule"] == "golden-opening-window"
+    ks15, rat15 = volume_knobs.knob_set_for_chapter(15)
+    assert ks15 == V0_STAGE1 and rat15["matched_rule"] == "stage-fallback"
+    cfg = json.loads(GOLDEN_KNOB_CONFIG)
+    hash_to_knob = {volume_knobs.knob_set_hash(entry["knob_set"]): entry["knob_set"]
+                    for entry in cfg.get("knob_sets", [])}
+    assert hash_to_knob[volume_knobs.knob_set_hash(GOLDEN_WINDOW)] == GOLDEN_WINDOW
+
+
+def test_c11_knob_set_for_chapter_outside_volumes_is_none(tmp_path, monkeypatch):
+    """A chapter outside every volume -> None (the spec=None back-compat
+    path); in-range chapters still resolve through the same entry point."""
+    _with_cfg(monkeypatch, GOLDEN_KNOB_CONFIG)
+    from novel_engine.condensed import volume_knobs
+    monkeypatch.setattr(volume_knobs, "load_volumes",
+                       lambda path=None: [V01_LIKE])
+    assert volume_knobs.knob_set_for_chapter(400) is None
+    ks, _ = volume_knobs.knob_set_for_chapter(5)
+    assert ks == GOLDEN_WINDOW
+
+
+def test_c11_v0_no_knob_rules_path_stays_byte_identical(tmp_path, monkeypatch):
+    """Without a `knob_rules` block, knob_set_for_chapter returns the v0
+    per-stage fixed set + the v0 rationale (no rules_ver / matched_rule)."""
+    _with_cfg(monkeypatch, V0_KNOB_CONFIG)
+    from novel_engine.condensed import volume_knobs
+    monkeypatch.setattr(volume_knobs, "load_volumes",
+                       lambda path=None: [V01_LIKE])
+    ks, rat = volume_knobs.knob_set_for_chapter(5)
+    assert ks == V0_STAGE1
+    assert rat == {"bible_field": "world", "climax_chapter": 316, "stage": 1}
+    assert "rules_ver" not in rat and "matched_rule" not in rat

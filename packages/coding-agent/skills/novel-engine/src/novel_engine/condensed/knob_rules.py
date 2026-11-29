@@ -38,8 +38,15 @@ def _theme_contains(volume: dict, substring: str) -> bool:
     return isinstance(substring, str) and substring.lower() in theme.lower()
 
 
-def _condition_holds(when: dict, volume: dict, stage: int) -> bool:
-    """A rule matches when EVERY condition it sets holds (AND semantics)."""
+def _condition_holds(when: dict, volume: dict, stage: int, chapter: int | None = None) -> bool:
+    """A rule matches when EVERY condition it sets holds (AND semantics).
+
+    `chapter` (optional, C7) enables the `chapter_max` / `chapter_min`
+    conditions. When `chapter is None` (the volume-level / v0 call sites —
+    `select_knobs` / `select_knobs_for_volume` never pass a chapter) those
+    conditions are treated as NOT satisfied, so a chapter-scoped rule never
+    fires at volume level and the pick falls back to the stage knobs:
+    byte-stable for callers that never pass a chapter (C11 regression)."""
     if not isinstance(when, dict):
         return False
     if "climax_within_last_chapters" in when and not _climax_within_last_chapters(volume, when["climax_within_last_chapters"]):
@@ -48,6 +55,14 @@ def _condition_holds(when: dict, volume: dict, stage: int) -> bool:
         return False
     if "stage" in when and when["stage"] != stage:
         return False
+    if "chapter_max" in when:
+        limit = when["chapter_max"]
+        if not (isinstance(chapter, int) and isinstance(limit, int) and chapter <= limit):
+            return False
+    if "chapter_min" in when:
+        limit = when["chapter_min"]
+        if not (isinstance(chapter, int) and isinstance(limit, int) and chapter >= limit):
+            return False
     return True
 
 
@@ -58,7 +73,8 @@ def _rule_id(rule: dict, index: int) -> str:
     return rid if (isinstance(rid, str) and rid) else f"rule-{index}"
 
 
-def evaluate_knob_rules(volume: dict, stage: int, rules_cfg: dict) -> tuple[dict, dict]:
+def evaluate_knob_rules(volume: dict, stage: int, rules_cfg: dict,
+                       chapter: int | None = None) -> tuple[dict, dict]:
     """Evaluate the optional `knob_rules` config for a volume's stage.
 
     `rules_cfg` = the `quality_config.json` `knob_rules` block:
@@ -78,7 +94,7 @@ def evaluate_knob_rules(volume: dict, stage: int, rules_cfg: dict) -> tuple[dict
     fallback = rules_cfg.get("fallback_stage_knobs", True)
 
     for index, rule in enumerate(rules):
-        if _condition_holds(rule.get("when") or {}, volume, stage):
+        if _condition_holds(rule.get("when") or {}, volume, stage, chapter):
             knob_set = dict(rule.get("knob_set", {}))
             rationale = {
                 "rules_ver": rules_ver,

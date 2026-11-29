@@ -120,22 +120,13 @@ def _extract_llm_blocking(llm_text: str) -> list[str]:
 
 
 def _active_knob_set_for_chapter(chapter: int) -> dict | None:
-    """Resolve the active volume for `chapter` and return its knob_set via
-    volume_knobs.read_active_knobs. Returns None when the chapter is not
-    covered by any volume in volumes.json (spec=None path → quality_notes=[])."""
-    import json as _json
-    import pathlib as _pathlib
-    volumes_path = (_pathlib.Path(__file__).resolve().parent.parent
-                    / "config" / "planning" / "volumes.json")
-    if not volumes_path.exists():
-        return None
-    data = _json.loads(volumes_path.read_text(encoding="utf-8"))
-    for volume in data.get("volumes", []):
-        start, end = volume["chapter_range"]
-        if start <= chapter <= end:
-            knob_set, _rationale = volume_knobs.read_active_knobs(volume)
-            return knob_set
-    return None
+    """C9: single entry point — resolve `chapter`'s knob_set through
+    `volume_knobs.knob_set_for_chapter` (which now owns the volumes.json
+    lookup + the chapter-scoped knob_rules evaluation). Returns None when the
+    chapter is not covered by any volume in volumes.json (spec=None path ->
+    quality_notes=[] back-compat)."""
+    result = volume_knobs.knob_set_for_chapter(chapter)
+    return result[0] if result is not None else None
 
 
 def dual_check(package: Path, prose_path: Path, out_path: Path | None = None,

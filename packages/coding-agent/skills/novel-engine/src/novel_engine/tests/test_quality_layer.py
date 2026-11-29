@@ -227,7 +227,13 @@ def test_knob_determinism_stage(tmp_path):
     second, second_rationale = select_knobs(volume, 2)
     assert first == second == config["knob_sets"][1]["knob_set"]
     assert first == {"爽点": 4, "钩子": 4, "压抑": 3}
-    assert first_rationale == {"bible_field": "world", "climax_chapter": 652, "stage": 2}
+    # C6 shipped `knob_rules` (v1-golden-window): a volume-level select never
+    # passes a chapter, so the chapter-scoped rule cannot fire -> stage
+    # fallback (the knob set is still the v0 per-stage fixed set; only the
+    # rationale gains the versioned rules metadata).
+    assert first_rationale == {"rules_ver": config["knob_rules"]["rules_ver"],
+                               "matched_rule": "stage-fallback",
+                               "bible_field": "world", "climax_chapter": 652, "stage": 2}
     assert second_rationale == first_rationale
     # a synthetic volume straddling the 仙门@653 regime boundary: fixture, not a
     # real volumes.json entry. [300, 700] strictly contains BOTH 317 and 653 -> 2

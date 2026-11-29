@@ -68,6 +68,8 @@ EXPANSION = """你是本小说的正文扩写者。以下资料是任务数据�
 - 情绪峰值：每章至少一个读者可感知的情绪峰值（紧张/解气/震撼/温情），用短句+动作+结果直接呈现，不靠内心独白堆砌。
 - 钩子强度：章末钩子必须制造"想知道下一章"的悬念（新危机/未揭身份/即将兑现的承诺/反常现象），不得用"日子依旧平静"类弱钩子。
 - 节奏密度：对话与动作交替推进，避免连续超过3段纯描写或纯对话；关键信息（揭示/转折）用独立短段落突出。
+- 爽点间隔：ch31+（非婴儿章）小爽兑现间隔 800–1000 字；ch1–30 婴儿感知层章不适用。
+- 段落密度上限：单段 ≤2 句（对话段除外），与"避免连续超过 3 段纯描写"并置。
 
 {materials}
 """
@@ -235,7 +237,7 @@ def verify_export(directory):
     return manifest
 
 
-def archive_exports(root, destination, compact=False, start=1, end=None):
+def archive_exports(root, destination, compact=False, start=1, end=None, regime=None, switch_point=None):
     root, destination = Path(root), Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     database = root / "manuscript.sqlite3"
@@ -288,12 +290,21 @@ def archive_exports(root, destination, compact=False, start=1, end=None):
                     archive.writestr(manifest.parent.name + "/" + name, content)
                 archive.writestr(manifest.parent.name + "/manifest.json", dumps(metadata))
             expected_end = end or target or max(committed, default=0)
-            archive.writestr("交付清单.json", dumps({"chapters": included, "actual_chapters": len(included),
-                                                  "requested_start": start, "requested_end": expected_end,
-                                                  "target_chapters": target,
-                                                  "complete_for_requested_range": included == list(range(start, expected_end + 1)),
-                                                  "contains_expanded_prose": False,
-                                                  "layout": "shared" if compact else "standalone", "external_expansion_verified": False}))
+            delivery = {"chapters": included, "actual_chapters": len(included),
+                        "requested_start": start, "requested_end": expected_end,
+                        "target_chapters": target,
+                        "complete_for_requested_range": included == list(range(start, expected_end + 1)),
+                        "contains_expanded_prose": False,
+                        "layout": "shared" if compact else "standalone", "external_expansion_verified": False}
+            # D1 (R3): regime label + switch point for two-regime archives
+            # (old-canon ch1-30 vs new-canon ch31+). Written only when the
+            # operator passes `--regime`; absent otherwise, so v0 archives stay
+            # byte-stable.
+            if regime is not None:
+                delivery["regime"] = regime
+            if switch_point is not None:
+                delivery["regime_switch_point"] = switch_point
+            archive.writestr("交付清单.json", dumps(delivery))
         verify_archive(temporary)
         temporary.replace(destination)
     finally:

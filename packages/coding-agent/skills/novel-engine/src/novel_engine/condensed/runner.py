@@ -776,6 +776,143 @@ class CondensedPipeline:
         return leaf_hash
 
 
+def cmd_migrate_canon(store, source, output_root: Path) -> dict:
+    """Metadata-level canon migration (提交 B): canon changed while N chapters
+    are already committed. Runs on a bare ``Store`` — the ``CondensedPipeline``
+    constructor would refuse first ("canon/config changed") — with the same
+    budget check as the constructor.
+
+    Steps: verify head > 0, verify identity.config still equals
+    ``asdict(ProductionConfig())`` (budgets unchanged), snapshot the old
+    ``canon.json`` to ``audit/canon/<old_hash>.json``, record
+    ``previous_identity_<old_hash>``, then rewrite ``identity`` with the new
+    canon_hash from ``load_canon``.
+    """
+    existing = store.metadata("identity")
+    if existing is None:
+        raise ValueError("no identity record; run cannot migrate an un-initialized project")
+    if store.head() == 0:
+        raise ValueError("migrate-canon requires committed chapters (head > 0); nothing to migrate")
+    if existing["config"] != asdict(ProductionConfig()):
+        raise ValueError("production budgets changed; refusing canon migration (replicate the check at the pipeline constructor)")
+    canon = load_canon(source)
+    old_hash = existing["canon_hash"]
+    new_hash = canon["hash"]
+    identity = {"schema": 1, "config": asdict(ProductionConfig()), "canon_hash": new_hash}
+    snapshot = output_root / "audit" / "canon" / f"{old_hash}.json"
+    old_canon_doc = json.loads((output_root / "canon.json").read_text(encoding="utf-8"))
+    atomic_write(snapshot, dumps(old_canon_doc))
+    store.metadata("previous_identity_" + old_hash, existing)
+    store.metadata("identity", identity)
+    atomic_write(output_root / "canon.json", dumps(canon))
+    atomic_write(output_root / "project.json", dumps(identity))
+    return {"old_canon_hash": old_hash, "new_canon_hash": new_hash,
+            "snapshot": str(snapshot), "previous_identity_key": "previous_identity_" + old_hash}
+
+
+def cmd_unverify(store, output_root: Path, chapter: int, reason: str) -> dict:
+    """unverify (提交 B): flip a chapter package manifest back to
+    ``external_expansion_verified=False`` and append a ``verification_history``
+    record so a later ``mark-verified`` may re-stamp (摘章 for re-expansion).
+    Only the manifest state changes; the chapter commit itself is untouched.
+    """
+    import hashlib as _hashlib
+    from datetime import datetime as _dt, timezone as _tz
+    manifest_path = output_root / "expansion" / f"chapter_{chapter:04d}" / "manifest.json"
+    if not manifest_path.exists():
+        raise ValueError(f"missing manifest for chapter {chapter}; run export first")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    record = {"at": _dt.now(_tz.utc).isoformat(timespec="seconds"), "action": "unverify",
+              "reason": reason,
+              "verification_sha256": _hashlib.sha256(
+                  dumps(manifest.get("verification", {})).encode()).hexdigest()}
+    manifest.setdefault("verification_history", []).append(record)
+    manifest["external_expansion_verified"] = False
+    manifest_path.write_text(dumps(manifest), encoding="utf-8")
+    return {"chapter": chapter, "verification_history": manifest["verification_history"]}
+
+def cmd_redraft(store, output_root: Path, chapter: int, base_url: str,
+                api_key: str, model: str, max_rounds: int = 3, opts: dict | None = None,
+                spec=None, canon_style: str | None = None) -> dict:
+    """--redraft (提交 D1): unverify + full re-expand + auto accept-check +
+    mark-verified, with the R1 rollback strategy.
+
+    Deterministic waiver-generation rule (pinned so the unattended D2 run has
+    one meaning, per 设计文档 D1):
+      * all blocking waivable (payoff_not_ignited et al.) -> auto-generate
+        `audit/reexpansion/waiver_chNNNN.json` (schema matching
+        mark_verified's validation) and stamp through;
+      * any non-waivable block -> R1 rollback: the snapshotted pre-redraft
+        state (verified manifest + old draft + old report) is restored, which
+        alone returns the chapter to its verified, deliverable state — NO
+        mark_verified call (the restored manifest is already verified; a
+        re-stamp would be refused with "already marked verified"). The
+        chapter stays unverified only if the restore itself fails.
+
+    The old draft/manifest/accept_report are snapshotted to
+    `audit/reexpansion/chNNNN/` BEFORE the unverify, so a failed re-expansion
+    can never strand the chapter unverified when a rollback is possible.
+    """
+    import shutil
+    from .mark_verified import mark_verified, WAIVABLE_CHECKS
+    from .accept_check import run as program_run
+    from .expand_run import expand_until_range
+    pkg = output_root / "expansion" / f"chapter_{chapter:04d}"
+    draft = pkg / f"expanded_draft_ch{chapter:04d}.md"
+    manifest_path = pkg / "manifest.json"
+    report_path = pkg / "accept_report.json"
+    snap = output_root / "audit" / "reexpansion" / f"chapter_{chapter:04d}"
+    snap.mkdir(parents=True, exist_ok=True)
+    for src, dst in ((manifest_path, "manifest.json"), (report_path, "accept_report.json"),
+                     (draft, "expanded_draft.md")):
+        if src.exists():
+            shutil.copy2(src, snap / dst)
+    # 摘章: flip the manifest back to unverified + append the unverify record.
+    cmd_unverify(store, output_root, chapter, "redraft")
+    # Full re-expand (no initial draft). The source-canon style layer feeds
+    # the SAT/REPAIR_EXPAND templates (提交 A placeholder; 提交 B adds the
+    # 文风操作层 section so the excerpt is no longer empty).
+    summary = expand_until_range(pkg, base_url=base_url, api_key=api_key, model=model,
+                                  initial_draft=None, max_rounds=max_rounds,
+                                  temperature=(opts or {}).get("temperature"),
+                                  reasoning_effort=(opts or {}).get("reasoning_effort"),
+                                  spec=spec, canon_style=canon_style, store=store)
+    # Auto program acceptance + waiver rule.
+    program_run(pkg, draft, out_path=report_path, spec=spec)
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    blocking = report.get("blocking", [])
+    waiver = None
+    if blocking:
+        non_waivable = [b.get("check") for b in blocking if b.get("check") not in WAIVABLE_CHECKS]
+        if non_waivable:
+            # R1 rollback: restore the pre-redraft state.
+            restored = False
+            try:
+                (snap / "manifest.json").replace(manifest_path)
+                if (snap / "expanded_draft.md").exists():
+                    shutil.copy2(snap / "expanded_draft.md", draft)
+                if (snap / "accept_report.json").exists():
+                    (snap / "accept_report.json").replace(report_path)
+                restored = json.loads(manifest_path.read_text(encoding="utf-8")).get(
+                    "external_expansion_verified") is True
+            except Exception:
+                restored = False  # restore failed -> chapter stays unverified
+            return {"chapter": chapter, "redraft": "rolled_back", "rolled_back": restored,
+                    "reason": f"non-waivable blocking: {non_waivable}",
+                    "snapshot": str(snap)}
+        waiver_doc = {"checks": sorted({b.get("check") for b in blocking if b.get("check")}),
+                      "reasons": {b.get("check"): "redraft 爽点未引爆，waiver 规则同现网"
+                                   for b in blocking if b.get("check")}}
+        waiver_path = output_root / "audit" / "reexpansion" / f"waiver_ch{chapter:04d}.json"
+        waiver_path.write_text(dumps(waiver_doc), encoding="utf-8")
+        waiver = waiver_path
+    mark_verified(pkg, report_path, waiver=waiver, store=store, chapter=chapter,
+                  reason="redraft" if waiver is None else "redraft-waived")
+    return {"chapter": chapter, "redraft": "stamped",
+            "waiver": str(waiver) if waiver else None,
+            "pass": summary.get("pass"), "snapshot": str(snap)}
+
+
 def main(argv=None):
     # Windows: block the task/session Ctrl+C that otherwise interrupts the
     # blocking LLM socket connect mid-stream (KeyboardInterrupt at connect).
@@ -787,7 +924,7 @@ def main(argv=None):
             pass
 
     parser = argparse.ArgumentParser(description="Generate independently reviewed condensed chapters and external LLM packages")
-    parser.add_argument("command", choices=("run", "status", "export", "archive", "verify", "compile", "invalidate", "extend-budget", "accept-check", "mark-verified", "expand", "dual-check", "qc", "knobs", "note-quality", "commit-override"))
+    parser.add_argument("command", choices=("run", "status", "export", "archive", "verify", "compile", "invalidate", "extend-budget", "accept-check", "mark-verified", "expand", "dual-check", "qc", "knobs", "note-quality", "commit-override", "migrate-canon", "unverify"))
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--end", type=int, default=3800)
@@ -816,6 +953,14 @@ def main(argv=None):
                         help="run: override the reviewer repair-round budget for hard chapters "
                              "(default: ProductionConfig.repair_rounds). Higher values give a "
                              "quality-blocked chapter more shots at a clean review.")
+    parser.add_argument("--as-is", action="store_true",
+                        help="archive: pack the on-disk chapter packages as-is (skip the re-export loop, verify_export still runs)")
+    parser.add_argument("--redraft", action="store_true",
+                        help="expand: unverify + full re-expand (no initial draft) + auto accept-check/mark-verified; old draft snapshotted, rollback on failure")
+    parser.add_argument("--regime", default=None,
+                        help="archive: regime label written into the 交付清单 index (old/new canon regime boundary marker)")
+    parser.add_argument("--switch-point", type=int, default=None,
+                        help="archive: the regime switch chapter (delivery index annotation)")
     args = parser.parse_args(argv)
     load_project_env()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -890,11 +1035,19 @@ def main(argv=None):
                     export_chapter(pipeline.store, chapter, pipeline.canon, pipeline.settings)
         elif args.command == "archive":
             with publication_lock(pipeline.root, "condensed_generation"):
-                for chapter in range(args.from_chapter or 1, min(args.end, pipeline.store.head()) + 1):
-                    export_chapter(pipeline.store, chapter, pipeline.canon, pipeline.settings)
-                pipeline.verify()
+                if not args.as_is:
+                    for chapter in range(args.from_chapter or 1, min(args.end, pipeline.store.head()) + 1):
+                        export_chapter(pipeline.store, chapter, pipeline.canon, pipeline.settings)
+                    pipeline.verify()
+                # --as-is: pack the on-disk packages as-is (verify_export still
+                # runs inside archive_exports) — required for the pre-redraft /
+                # pre-reexport old-canon archive (D2 step 1): re-exporting with
+                # the NEW pipeline canon would overwrite the old 文风指南 and
+                # the old verified state before the snapshot, making the old
+                # regime unrecoverable (R3).
                 archive_exports(args.output, args.archive or args.output / "expansion.zip", compact=args.compact,
-                                start=args.from_chapter or 1, end=args.end)
+                                start=args.from_chapter or 1, end=args.end,
+                                regime=args.regime, switch_point=args.switch_point)
         elif args.command == "verify":
             with publication_lock(pipeline.root, "condensed_generation"):
                 pipeline.verify()
@@ -966,13 +1119,26 @@ def main(argv=None):
                 logger.warning("expand ch%s: could not resolve a knob spec (%s); "
                                "expanding with spec=None (no quality verdict)", args.from_chapter, exc)
                 spec = None
-            summary = expand_until_range(pkg, base_url=base_url, api_key=key, model=model,
-                                         initial_draft=args.prose, max_rounds=args.max_rounds,
-                                         temperature=opts.get("temperature"),
-                                         reasoning_effort=opts.get("reasoning_effort"),
-                                         spec=spec, store=pipeline.store)
-            print(dumps(summary), flush=True)
-            exit_code = 0 if summary["pass"] else 1
+            if args.redraft:
+                # --redraft (提交 D1): unverify + full re-expand + auto
+                # accept-check/mark-verified, R1 rollback on a non-waivable
+                # block. The spec is the chapter-scoped one (C9 entry point):
+                # ch1–10 -> the 4/4/2 golden-window tier.
+                result = cmd_redraft(pipeline.store, args.output, args.from_chapter,
+                                      base_url, key, model,
+                                      max_rounds=args.max_rounds, opts=opts,
+                                      spec=spec, canon_style=pipeline.canon.get("style"))
+                print(dumps(result), flush=True)
+                exit_code = 0 if result.get("redraft") == "stamped" else 1
+            else:
+                summary = expand_until_range(pkg, base_url=base_url, api_key=key, model=model,
+                                             initial_draft=args.prose, max_rounds=args.max_rounds,
+                                             temperature=opts.get("temperature"),
+                                             reasoning_effort=opts.get("reasoning_effort"),
+                                             spec=spec, canon_style=pipeline.canon.get("style"),
+                                             store=pipeline.store)
+                print(dumps(summary), flush=True)
+                exit_code = 0 if summary["pass"] else 1
         elif args.command == "mark-verified":
             from novel_engine.condensed.mark_verified import mark_verified
             if args.from_chapter is None:
@@ -981,7 +1147,9 @@ def main(argv=None):
             program = args.program_report or (pkg / "accept_report.json")
             if not program.exists():
                 raise ValueError(f"missing program report {program}; run accept-check first")
-            manifest = mark_verified(pkg, program, args.llm_report, args.waiver)
+            manifest = mark_verified(pkg, program, args.llm_report, args.waiver,
+                                    store=pipeline.store, chapter=args.from_chapter,
+                                    reason=args.reason or "mark-verified")
             print(dumps({"chapter": manifest["chapter"], "verification": manifest["verification"]}), flush=True)
         elif args.command == "qc":
             # G6 read surface: per-chapter verdict lines + pass-rate. Read-only
@@ -1004,6 +1172,25 @@ def main(argv=None):
             chain = quality_store.validate_knob_commits(pipeline.store.db, pipeline.store)
             print(dumps({"chapter": args.chapter, "dim": args.dim, "new_value": args.new_value,
                          "knob_commit_hash": leaf_hash, "validate": chain}), flush=True)
+        elif args.command == "migrate-canon":
+            # 提交 B: metadata-level canon migration on a bare Store — the
+            # pipeline constructor refuses the pre-migration state, so open a
+            # raw Store and replicate the constructor's budget check.
+            bare = Store(args.output)
+            try:
+                result = cmd_migrate_canon(bare, args.source, args.output)
+            finally:
+                bare.close()
+            print(dumps(result), flush=True)
+        elif args.command == "unverify":
+            if args.from_chapter is None:
+                raise ValueError("unverify requires --from-chapter N")
+            bare = Store(args.output)
+            try:
+                result = cmd_unverify(bare, args.output, args.from_chapter, args.reason)
+            finally:
+                bare.close()
+            print(dumps(result), flush=True)
         if pipeline is not None:
             print(dumps(pipeline.status()), flush=True)
             atomic_write(args.output / "status.json", dumps(pipeline.status()))

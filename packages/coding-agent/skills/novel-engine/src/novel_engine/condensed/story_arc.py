@@ -232,6 +232,14 @@ def check_arc(chapter: int, verdict: dict, arc: dict | None,
         min_hooks = hd.get("min_hooks", HOO_MIN_DEFAULT)
         window = hd.get("window", 0)
         ratio = hd.get("ratio", 0.5)
+        # C5: the retention-window overlay (a design-side early-hook window,
+        # Q4=b) tightens these three values for chapters inside a configured
+        # range (retention_window.json). A miss / missing file -> byte-identical
+        # arc-global behavior (the no-window regression guard).
+        from . import retention_window
+        override = retention_window.hook_threshold(chapter)
+        if override is not None:
+            min_hooks, ratio, window = override
         if window > 0:
             # Slide a `window`-chapter window over the chapters up to `chapter`,
             # and require that in EVERY *complete* window at least `ratio` of

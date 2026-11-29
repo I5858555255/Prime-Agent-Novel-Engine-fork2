@@ -155,6 +155,11 @@ python -m pytest novel_engine/tests/test_condensed_production.py -v
 
 * **[简写生产与外部扩写](packages/coding-agent/skills/novel-engine/docs/简写生产与外部扩写.md)**：
   字数与预算、生成与质检流程、外部扩写包、恢复/审计/完成标准。
+* **[公开提示词学习与前期留存设计](packages/coding-agent/skills/novel-engine/docs/公开提示词学习与前期留存设计.md)**：
+  学习 `新建文件夹` 公开提示词的使用方式并融入引擎（文风操作层 + 前期留存设计 + 冲突项降级收录），含 Q1–Q5 作者决策与四段实施计划（Proposed，2026-11-29）。
+* **[参考方法 ×8（公开材料降级收录）](packages/coding-agent/skills/novel-engine/docs/)**：
+  `参考方法-文风分层描述` / `-爽感公式` / `-描写公式与叙事单元` / `-角色生成` / `-图谱边提取` / `-一致性检查对照` / `-章节分析输出范式` / `-润色流程`——只提炼可学方法 + 与既有机制冲突理由，不复制原文。
+* **[既有质量层设计稿](packages/coding-agent/skills/novel-engine/docs/superpowers/)**：`quality-layer-m2-oq-minimal-loop-design.md`（OQ 最小回路）+ `quality-layer-m2-story-arc-design.md`（故事弧质量层）。
 * **[中纲生成与审计](packages/coding-agent/skills/novel-engine/src/novel_engine/scripts/generate_mid_outline.py)**：
   `generate_mid_outline.py`（按 30 章批次生成中纲）与 `audit_mid_outline.py`（确定性规则审计）。
 

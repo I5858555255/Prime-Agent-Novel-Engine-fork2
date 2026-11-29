@@ -44,6 +44,9 @@ packages/coding-agent/skills/novel-engine/
 ├── SKILL.md
 ├── README.md
 ├── docs/简写生产与外部扩写.md     # condensed 模式权威说明
+├── docs/公开提示词学习与前期留存设计.md # 公开提示词学习 + 前期留存设计（Proposed）
+├── docs/参考方法-*.md            # 8 份公开材料降级收录（文风分层/爽感公式/描写公式/角色生成/图谱边/一致性对照/章节分析/润色流程）
+├── docs/superpowers/            # 既有质量层 M2/故事弧设计稿
 └── src/novel_engine/
     ├── __init__.py               # condensed-only 包入口
     ├── condensed/                # 🌟 condensed 管线核心

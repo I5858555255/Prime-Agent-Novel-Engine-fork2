@@ -1,0 +1,14 @@
+{
+  "windows": [
+    {
+      "range": [
+        1,
+        10
+      ],
+      "hook_min": 4,
+      "ratio": 0.5,
+      "note": "黄金开篇留存窗口（密度比 0.4→0.5；窗口大小沿用 arc 现行 5，hook_min 与 arc 全局 min_hooks=4 一致）"
+    }
+  ],
+  "version": "v1"
+}

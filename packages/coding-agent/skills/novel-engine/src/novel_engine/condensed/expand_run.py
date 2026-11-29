@@ -56,6 +56,8 @@ REPAIR_EXPAND_TEMPLATE = """你是本小说的正文修订兼扩写者。以下�
 2. 在保留情节、因果、人物声线、场景顺序与章末状态的前提下，补足正文至全章约 {target} 汉字（当前 {current} 字，还差约 {remaining} 字）；
 3. 只输出修订并补足后的完整正文，不加任何标签或说明。
 {forbidden_terms}
+【风格摘录（保留既定文风，强化爽点节奏；为空则忽略本节）】
+{style_excerpt}
 【必须替换的违规词/短语】
 {violations}
 【被阻断的正文】
@@ -70,6 +72,8 @@ SAT_REPAIR_TEMPLATE = """你是本小说的正文爽点强化修订者。以下�
 4. 保留情节、因果、人物声线、场景顺序、字数规模（约 {target} 汉字）与章末钩子不变，只强化爽点节奏。
 爽点目标下限：{floor_satisfaction}/5。
 {payoff_hint}
+【风格摘录（保留既定文风，强化爽点节奏；为空则忽略本节）】
+{style_excerpt}
 {forbidden_terms}
 【需爽点强化的正文】
 {prose}
@@ -97,6 +101,36 @@ def _payoff_hint(card: dict) -> str:
     if not lines:
         return "（本章未显式设计 payoff beat；按打脸/反转/升级/解压抑自定一处在前1/3引爆）"
     return "本章设计的爽点（必须引爆）：\n" + "\n".join(lines)
+
+
+_STYLE_OPER_LAYER_HEADING = "## 文风操作层"
+
+
+def _style_excerpt(canon_style: str | None, cap: int = 800) -> str:
+    """Deterministically extract the operable style-layer section of the canon
+    style text for the SAT / REPAIR_EXPAND templates (提交 A 占位，提交 B 后生效).
+
+    Pulls the ``## 文风操作层`` section out of ``canon["style"]`` (the style
+    bible text). When the section is absent (v0 canon, pre-提交 B) it returns
+    an empty string — zero regression on the existing prompt bytes. The excerpt
+    is a deterministic prefix-capped slice of the section body, so the same
+    canon always yields the same injection (no LLM, no drift).
+    """
+    if not canon_style:
+        return ""
+    idx = canon_style.find(_STYLE_OPER_LAYER_HEADING)
+    if idx == -1:
+        return ""
+    # Section body = from the heading up to the next same-or-higher heading.
+    body_start = idx + len(_STYLE_OPER_LAYER_HEADING)
+    rest = canon_style[body_start:]
+    next_heading = rest.find("\n## ")
+    section = rest[:next_heading] if next_heading != -1 else rest
+    section = section.strip()
+    if not section:
+        return ""
+    section = section[:cap]
+    return "【文风操作层】\n" + section
 
 
 def _collect_violations(report: dict) -> list[str]:
@@ -176,11 +210,15 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                        temperature: float | None = None,
                        reasoning_effort: str | None = None,
                        trace_id: str | None = None, spec: dict | None = None,
-                       store=None) -> dict:
+                       canon_style: str | None = None, store=None) -> dict:
     card = load_card(package)
     manifest = load_manifest(package)
     lo, hi = manifest.get("expanded_range", [4000, 5000])
     target = target or manifest.get("expanded_target_han") or 4210
+    # Deterministic style-layer injection (提交 A 占位): empty string for v0
+    # canon (no ## 文风操作层 section yet), so all prompt bytes below are
+    # byte-stable until 提交 B adds the section.
+    style_excerpt = _style_excerpt(canon_style)
 
     if trace_id is None:
         trace_id = quality_store.new_trace_id()
@@ -240,6 +278,7 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                     target=target, current=han, remaining=max(0, min(hi, target) - han),
                     violations="、".join(violations),
                     forbidden_terms=_forbidden_terms_block(manifest.get("chapter", 0)),
+                    style_excerpt=style_excerpt,
                     prose=prose)
             else:
                 fix_prompt = REPAIR_TEMPLATE.format(
@@ -375,6 +414,7 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                 target=target, current=han_count(final_prose),
                 floor_satisfaction=floor_sat,
                 payoff_hint=payoff_hint,
+                style_excerpt=style_excerpt,
                 forbidden_terms=_forbidden_terms_block(manifest.get("chapter", 0)),
                 prose=final_prose)
             sat_out = _call_llm([{"role": "system",
