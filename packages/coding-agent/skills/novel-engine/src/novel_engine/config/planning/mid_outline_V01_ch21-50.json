@@ -9,265 +9,351 @@
       43,
       50
     ],
-    "generated_at": "2026-10-04T10:05:41+00:00",
-    "batch_size": 2,
-    "status": "approved",
-    "approved_at": "2026-10-04T00:00:00+00:00",
-    "approved_note": "用户审阅：ch31/ch35/ch40/ch45 放行，ch42 按指定文案修改后放行"
+    "generated_at": "2026-12-01T20:07:22+00:00",
+    "batch_size": 3,
+    "status": "draft",
+    "audit": {
+      "last_run": true
+    }
   },
   "entries": {
     "21": {
       "chapter": 21,
-      "core_event": "陈老根带陆烬进县城采买，陆烬目睹江湖帮派争斗",
+      "core_event": "赵家推界碑侵占陈老根药田，二人争吵对峙，陆烬哭闹不止，赵家扬言联合他人施压",
       "characters": [
         "C001",
         "C002",
         "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "22": {
       "chapter": 22,
-      "core_event": "采买途中遭遇迷雾边界异常扰动，陈老根紧急带陆烬撤离",
+      "core_event": "陈老根夜半查看陆烬，察觉孩子朝迷雾方向微微发颤异样，疑心加深，次日欲寻村中老医却已外出",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "23": {
       "chapter": 23,
-      "core_event": "村中老人闲聊提及多年前迷雾异动曾有婴啼，陆烬暗中记下",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null
+      "core_event": "老",
+      "characters": [],
+      "boundary_note": null,
+      "escalation": 0,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "24": {
       "chapter": 24,
-      "core_event": "陈老根演示呼吸法后咳嗽加重，陆烬察觉养父身体异常",
+      "core_event": "陈老根带陆烬进山采药，陆烬溪边拾物时摸到一枚黑石，陈老根夺下黑石面色骤变",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "25": {
       "chapter": 25,
-      "core_event": "陆烬帮陈老根整理旧物，发现一本记载着诡异图腾的残破兽皮册",
+      "core_event": "陈老根夜观陆烬睡相，发现其呼吸节奏与自身练功后暗合，隐约记起残篇中一句未尽之言",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "26": {
       "chapter": 26,
-      "core_event": "村中孩童嬉闹时误入迷雾边缘，陆烬凭对浊气的敏感将其寻回，引发陈老根更深忧虑",
+      "core_event": "村中老妪与陈老根当面争吵陆烬来历，陈老根冷声压住，陆烬忽伸手拽住老妪衣袖",
       "characters": [
         "C001",
         "C002",
         "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "27": {
       "chapter": 27,
-      "core_event": "陈老根带陆烬进山采药，陆烬因浊气敏感而提前避开瘴气",
+      "core_event": "村中同龄孩子推搡嘲笑体弱的陆烬，陈老根闻讯赶来训斥对方；陆烬额头磕破，陈老根看着伤口眼中闪过忧虑",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 0,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "28": {
       "chapter": 28,
-      "core_event": "陆烬在山中发现一处风化严重的古碑，上有模糊鸟篆，无法辨认",
+      "core_event": "陈老根夜间独自在院中练功，陆烬在旁静观；次日陆烬精神好转，陈老根只提粗茶淡饭；迷雾方向今晨异常浓重，陈老根出门查看后面色凝重",
       "characters": [
-        "C001"
+        "C001",
+        "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 0,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "29": {
       "chapter": 29,
-      "core_event": "陆烬帮陈老根打理药圃时，发现数种药草特性与呼吸法残篇提及的辅材相符，询问陈老根",
+      "core_event": "村中猎户带陆烬进山采药，途中陆烬体弱险些被蛇咬，年轻猎户趁机嘲笑\"病秧子活不过十岁\"，陈老根在山下远远看着未上前",
       "characters": [
         "C001",
-        "C002"
+        "C002",
+        "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "30": {
       "chapter": 30,
-      "core_event": "陈老根含糊其辞，只道是祖传强身方子，带陆烬入山辨识药草，途中遭遇野猪袭扰",
+      "core_event": "陆烬凭幼童对地形的敏锐观察指出被全队忽略的安全路径，避免队伍陷入泥沼；此前嘲笑他的年轻猎户哑口无言，村中长辈对陆烬刮目相看；陆烬在路径旁拾到一块刻有模糊符号的石头",
       "characters": [
         "C001",
-        "C002"
+        "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 0,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "31": {
       "chapter": 31,
-      "core_event": "陆烬随村民进山采药，在迷雾边缘发现一具身着异域服饰的尸骨",
+      "core_event": "迷雾方向夜现异光，村民惊恐传有东西出雾；陈老根连夜去雾边查看，归来后对那块刻有模糊符号的石头端详良久，手指微颤，只说\"没事\"；陆烬在门缝里看到根伯的异样",
       "characters": [
         "C001",
-        "C003"
+        "C002",
+        "C004"
       ],
-      "boundary_note": "需人工确认：迷雾边缘异域尸骨可能接近禁区异变或身世之谜线索"
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "32": {
       "chapter": 32,
-      "core_event": "采药途中陆烬察觉林间异动，发现有人暗中窥伺雾隐村",
+      "core_event": "陈老根院中练息，陆烬隔门旁观，次日雾缘气色隐约异动，村人未见而己先觉",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "33": {
       "chapter": 33,
-      "core_event": "陆烬随陈老根学习辨识草药，在村后山发现一株形状怪异的植物",
+      "core_event": "村中猎户老赵嫌陆烬体弱拖累采药队，当众要将其逐出，陈老根挡身对峙，老赵放话下回再碰迷雾不管情面",
       "characters": [
         "C001",
-        "C002"
+        "C002",
+        "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "34": {
       "chapter": 34,
-      "core_event": "陈老根告诫陆烬远离后山那株怪植物，并讲述早年入山采药遇险的模糊旧事",
+      "core_event": "陈老根夜间独自院中练呼吸法，陆烬在旁看到根伯练后疲态尽去，次日只被告知身子轻快些，陆烬隐约察觉异样",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "35": {
       "chapter": 35,
-      "core_event": "陈老根教陆烬辨识草药时，偶然提及呼吸法对疗伤祛毒确有奇效",
+      "core_event": "采药季陆烬被嫌体弱，他凭对浊气敏感先嗅出毒瘴方位，陈老根当众认可鼻子比猎犬还灵，老赵脸面挂不住",
       "characters": [
         "C001",
-        "C002"
+        "C002",
+        "C003"
       ],
-      "boundary_note": "需人工确认：C002提及呼吸法具体功效，可能接近F002边界"
+      "boundary_note": null,
+      "escalation": 3,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "36": {
       "chapter": 36,
-      "core_event": "陆烬随陈老根上山采药，意外发现一处被野兽刨开的浅坑，内有奇异碎骨",
+      "core_event": "村中霜灾断粮，陈老根带陆烬进山采药，途中与山匪对峙逼退对方，匪徒撂话三日后必再堵路",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "37": {
       "chapter": 37,
-      "core_event": "陆烬随陈老根进山采药，遭遇山体小范围滑坡被困浅洞",
+      "core_event": "陆烬夜间察觉陈老根独自在院中做旧调息法，陈老根只言强身健体，陆烬见册子封皮有半枚模糊印记而心生疑心",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "38": {
       "chapter": 38,
-      "core_event": "困顿中陈老根讲述早年山间遇险往事，隐晦提及'山中有异，非人力可及'",
+      "core_event": "邻村恶少当众嘲笑陆烬体弱，陆烬凭对浊气异常敏感闻出村井异样，事后证实井水被污染，恶少哑口无言，村人首次对陆烬给予认可，村长因此私下寻陈老根问话",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 3,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "39": {
       "chapter": 39,
-      "core_event": "陆烬在村外拾柴时偶遇陈老根练习呼吸法，他仅在一旁观望不敢打扰",
+      "core_event": "邻村猎户带人闯入雾隐村争夺水源，与陈老根冲突对峙，陆烬被推搡倒地",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "40": {
       "chapter": 40,
-      "core_event": "陆烬帮陈老根整理柴房旧物时发现一枚样式古朴的残缺铜片，陈老根迅速收起",
+      "core_event": "陆烬在村口老槐树下拾到一块刻有模糊纹路的残片，陈老根察觉异样将其收起",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：铜片样式可能与皇室秘藏相关，接近F001伏笔埋设边界"
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "41": {
       "chapter": 41,
-      "core_event": "陆烬随陈老根进山采药，在溪边发现一块刻有模糊古字的残石",
+      "core_event": "村中恶霸趁争议上门要挟，陈老根一拳制敌，众人认可其护村之力，陆烬获村民善意",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 3,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "42": {
       "chapter": 42,
-      "core_event": "陈老根看到残石后沉默不语，只含糊说了句“莫要多想”便将其收起",
+      "core_event": "村中孩童嘲陆烬来历不明推其倒地，陈老根接回后沉默许久，末了只说\"明日带你去后山\"",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 0,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "44": {
       "chapter": 44,
-      "core_event": "陈老根带陆烬进山采药，途中避开一处雾气异常翻涌的区域",
+      "core_event": "陆烬深夜旁观陈老根院中吐纳，陈老根发现后只言\"强身健体\"，陆烬隐约觉微热",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "45": {
       "chapter": 45,
-      "core_event": "陆烬整理旧物发现陈老根珍藏的一块黯淡旧铁片，问及来历被含糊带过",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": "需人工确认：旧铁片可能与皇室秘藏碎片或陈老根过往产生联系，需界定其性质以避免触及身世或修炼伏笔边界"
+      "core_event": "迷雾方向夜半异响引发村人恐慌，陈老根与领头村民冲突对峙，严令陆烬",
+      "characters": [],
+      "boundary_note": null,
+      "escalation": 1,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "46": {
       "chapter": 46,
-      "core_event": "陆烬帮陈老根整理杂物，发现陈老根旧物箱底压着几张古怪的兽皮残图",
+      "core_event": "邻村猎户越界至迷雾边缘拾物，与雾隐村村民发生争夺对峙，陈老根出面喝止却未透露边界真因",
       "characters": [
         "C001",
-        "C002"
+        "C002",
+        "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "47": {
       "chapter": 47,
-      "core_event": "村中孩童因迷雾异变传闻而恐慌，陆烬试图安抚却勾起自身对迷雾身世的隐忧",
+      "core_event": "陈老根夜间独自修缮屋梁，手法稳准远超寻常农人，陆烬隐约察觉根伯身上有未言明的过往",
       "characters": [
         "C001",
-        "C003"
+        "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陆烬",
+      "status": "approved"
     },
     "48": {
       "chapter": 48,
-      "core_event": "陆烬将山中见闻告诉陈老根，陈老根面色凝重却避而不谈，只叮嘱莫再靠近",
+      "core_event": "越界猎户携同党夜设陷阱图谋不轨，陈老根以深藏武艺当众逆转化解，村中长辈首次对根伯手艺予以认可",
       "characters": [
         "C001",
-        "C002"
+        "C002",
+        "C003"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 3,
+      "pov": "陈老根",
+      "status": "approved"
     },
     "49": {
       "chapter": 49,
-      "core_event": "陈老根借故带陆烬远离村落，途中讲述年轻时一段江湖险事，隐晦提及体质异常者",
+      "core_event": "迷雾边界夜间异动加剧，村中牲畜莫名躁动不安，陆烬首次主动向根伯追问自身来历",
       "characters": [
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "escalation": 2,
+      "pov": "陈老根",
+      "status": "approved"
     }
   }
 }
