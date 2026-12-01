@@ -109,7 +109,7 @@ def _deterministic_verdict(chapter: int, knob_set: dict, seed: int) -> dict:
 
 
 def run_trial(chapters: int = 100, out_dir: Path | None = None, seed: int = 42,
-              disagree: bool = False) -> dict:
+              disagree: bool = False, output_root: Path | None = None) -> dict:
     work = out_dir or Path(tempfile.mkdtemp(prefix="viral_loop_trial_"))
     work.mkdir(parents=True, exist_ok=True)
     store = Store(work / "trial_store")
@@ -145,7 +145,7 @@ def run_trial(chapters: int = 100, out_dir: Path | None = None, seed: int = 42,
         })
 
     # -- 3. Load the offline OQ stand-ins. ------------------------------------
-    gold = load_gold_set(CONFIG / "gold_set_20.json")
+    gold = load_gold_set(CONFIG / "gold_set_20.json", output_root=output_root)
     if disagree:
         # Force a low judge-human agreement: set the gold set's scores to 0
         # (the verdicts track the knob floors ~3-4, so an all-zero reference

@@ -55,16 +55,25 @@ def _valid_gold_record(record: dict) -> dict | None:
     return normalized
 
 
-def load_gold_set(path) -> list[dict]:
+def load_gold_set(path, output_root=None) -> list[dict]:
     """Load a minimal OQ2 gold set from a local JSON file.
 
     - The file is a JSON **list** of gold records (each as above).
-    - Missing file / empty file / JSON that is not a list → `[]` (EXPLICIT no-op:
+    - `output_root`（提交 3.2 根级 override）：`<output_root>/gold_set_20.json` 存在则
+      优先（新根人工打分留观数据经此生效），否则回退 `path`（仓库冻结的
+      gold_set_20.json，HC1 字节冻结——override 不改它，只在其旁加一层优先级）。
+      机制仿 store._load_quality_config 的根级覆盖（store 级数据源优先包内默认）。
+    - Missing file / empty file / JSON that is not a list → `[]`（EXPLICIT no-op:
       "reference not ready", never a fabricated reference, never raises on the
-      file being absent — that is the OQ2-absent signal).
-    - Malformed records are DROPPED (a bad entry never poisons the MAE).
-    - Deterministic: input-order independent, same file → same list.
+      file being absent — that is the OQ2-absent signal；v2 占位空文件 = 显式
+      no-op 纪律，人工打分后填入 <output_root>/gold_set_20.json 才生效）。
+    - Malformed records are DROPPED（a bad entry never poisons the MAE）。
+    - Deterministic: input-order independent, same file → same list。
     """
+    if output_root is not None:
+        override = Path(output_root) / "gold_set_20.json"
+        if override.exists():
+            path = override
     p = Path(path)
     if not p.exists():
         return []

@@ -162,6 +162,44 @@ def test_load_gold_set_drops_malformed(tmp_path):
     assert load_gold_set(p3) == []
 
 
+def test_load_gold_set_output_root_override_wins(tmp_path):
+    """提交 3.2：output_root 级 override——<output_root>/gold_set_20.json 存在则
+    优先（新根人工打分留观数据经此生效），不改仓库冻结 gold_set_20.json。"""
+    override_dir = tmp_path / "new_root"
+    override_dir.mkdir()
+    (override_dir / "gold_set_20.json").write_text(json.dumps([
+        {"chapter": 7, "scores": {"爽点": 5, "钩子": 4, "压抑": 3}},
+    ]), encoding="utf-8")
+    fallback = tmp_path / "fallback.json"
+    fallback.write_text(json.dumps([
+        {"chapter": 1, "scores": {"爽点": 4, "钩子": 4, "压抑": 3}},
+    ]), encoding="utf-8")
+    # 有 override → 取 override（新根 7），非 fallback（1）。
+    got = load_gold_set(fallback, output_root=override_dir)
+    assert [g["chapter"] for g in got] == [7]
+    # 无 override 文件 → 回退 fallback（1）。
+    empty_root = tmp_path / "empty_root"
+    empty_root.mkdir()
+    got2 = load_gold_set(fallback, output_root=empty_root)
+    assert [g["chapter"] for g in got2] == [1]
+    # output_root=None（默认路径）→ 仅 fallback（1）。
+    assert [g["chapter"] for g in load_gold_set(fallback)] == [1]
+
+
+def test_load_gold_set_empty_override_is_explicit_noop(tmp_path):
+    """v2 占位空文件 = 显式 no-op 纪律：override 文件存在但为空 list → []
+    （不打造参考，人工打分填入后才生效）。"""
+    override_dir = tmp_path / "v2_root"
+    override_dir.mkdir()
+    (override_dir / "gold_set_20.json").write_text("[]", encoding="utf-8")
+    fallback = tmp_path / "fallback.json"
+    fallback.write_text(json.dumps([
+        {"chapter": 1, "scores": {"爽点": 4, "钩子": 4, "压抑": 3}},
+    ]), encoding="utf-8")
+    # 空 override 文件存在 → 命中 override（空），不回落 fallback。
+    assert load_gold_set(fallback, output_root=override_dir) == []
+
+
 # === retention_feed ===
 def test_load_retention_feed_reads_shipped_fixture():
     """The shipped 20-chapter retention_feed_20.json loads as 20 well-formed
