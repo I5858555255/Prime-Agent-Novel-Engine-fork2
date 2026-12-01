@@ -172,7 +172,24 @@ def _build_batch_prompt(
             f"- {fs.get('fid') or fs.get('id')}（{fs.get('id')}）：plant@{fs.get('plant_chapter')} "
             f"resolve@{fs.get('resolve_chapter')} importance={fs.get('importance')}；"
             f"埋设：{str(fs.get('plant_context'))[:60]}")
-    lines.append("")
+    # 逐章揭示排程（OQ3：clue_plan 档落在本批的章 → 普通措辞写进该章 core_event，
+    # 不携带 F 引用/锚点词——G4-2：ch1–20 条目写 F 引用必触发 _check_f_anchor
+    # 锚点命中校验 → pending_human → 无人值守契约下批次挂起；普通措辞则审计放行）。
+    reveal_hints: list[str] = []
+    for fs in relevant_foreshadows:
+        fid = str(fs.get("fid") or fs.get("id") or "")
+        for cp in fs.get("clue_plan", []) or []:
+            ch = cp.get("chapter")
+            method = str(cp.get("method", "")).strip()
+            if isinstance(ch, int) and ch in chapters and method:
+                reveal_hints.append(f"- ch{ch}：{method}")
+    if reveal_hints:
+        lines.append("【逐章揭示排程（定稿揭示排程：core_event 必须包含下述内容，用中性观察语言写进本章事件；"
+                     "不得携带 F 编号/伏笔锚点词，锚点词留给扩写层，中纲层写了会被审计拦下；"
+                     "这些章的 boundary_note 写'无'——不得自加'需人工确认'，排程文本已过确定性审计路由，"
+                     "自加人工确认标注会在无人值守批次下挂起整批）】")
+        lines.extend(reveal_hints)
+        lines.append("")
     lines.append("【已确认剧情节点（邻近，前后 20 章内）】")
     for n in nearby_nodes:
         lines.append(f"- ch{n.get('chapter_target')} {n.get('id')}：{str(n.get('description'))[:60]}")
@@ -186,7 +203,8 @@ def _build_batch_prompt(
                  "本人练习/提及，陆烬最多'在旁看到'或'被告知结果'。")
     lines.append("2. 各章不得违反上方'本卷禁止事项'。")
     lines.append("3. 若某章核心事件接近某条伏笔的回收节点或触及 forbidden 边界，"
-                 "必须在 boundary_note 字段显式标注'需人工确认：<原因>'，不得自行决定放行。")
+                 "必须在 boundary_note 字段显式标注'需人工确认：<原因>'，不得自行决定放行。"
+                 "例外：上方'逐章揭示排程'内的章按定稿排程写，boundary_note 写'无'，不自行加人工确认标注。")
     lines.append("4. 每章 core_event 用 20-40 字一句话，写清'发生什么'，不写氛围描写。")
     lines.append("")
     # 爆款爽点节奏（根因：旧中纲整段压抑向无爽点，读者流失）
@@ -205,14 +223,33 @@ def _build_batch_prompt(
                  "后续登场的村民/江湖/仙门角色（按剧情需要引入，不要凭空造新代号）。")
     lines.append("")
     lines.append("【输出格式（非常重要）】不要输出 JSON，不要输出代码块，不要输出任何解释。"
-                 "每章严格输出一行，用 | 分隔五个字段，格式为：")
-    lines.append("ch<章节号>|<core_event>|<characters 逗号分隔>|<boundary_note 或 无>")
-    lines.append("示例：ch21|陈老根带陆烬首次进县城赶集，偶遇猎户老周|C001,C002|无")
+                 "每章严格输出一行，用 | 分隔六个字段，格式为：")
+    lines.append("ch<章节号>|<core_event>|<characters 逗号分隔>|<boundary_note 或 无>|"
+                 "<escalation 0-3>|<pov 视角人物名>")
+    lines.append("示例：ch21|陈老根带陆烬首次进县城赶集，偶遇猎户老周|C001,C002|无|1|陈老根")
     lines.append("其中 boundary_note 仅在接近伏笔回收/触及 forbidden 边界时写"
                  "'需人工确认：<原因>'，否则写'无'。原因里涉及伏笔时，"
-                 "优先用上方时间表的 fid（如 f005_fog_core）标注，legacy F 编号（F005）也可，均会被校验。")
+                "优先用上方时间表的 fid（如 f005_fog_core）标注，legacy F 编号（F005）也可，均会被校验。")
+    # escalation 分级标记词表（OQ5 单一事实源 = action_family_quota.json 的
+    # escalation_markers 键，与审计 1.4 重导同源——LLM 自报值被审计机械重导校验，
+    # 不一致 = needs_regenerate，故提示词必须给同表防谎报死循环）。
+    from novel_engine.scripts.audit_mid_outline import load_escalation_markers
+    _markers = load_escalation_markers()
+    _l1 = "、".join(_markers.get("L1", []))
+    _l2 = "、".join(_markers.get("L2", []))
+    _l3 = "、".join(_markers.get("L3", []))
+    lines.append("escalation 为 0-3 整数，按此分级标记词表【对照文字命中】自报（审计用同表从 "
+                 "core_event 机械重导比对，不一致 = needs_regenerate，故自报值必须等于文字里实际"
+                 "出现的最高级标记词）："
+                 f"L1 事件 = {_l1}；L2 揭示 = {_l2}；L3 兑现 = {_l3}。")
+    lines.append("【必须遵守·escalation 写法规程】先写 core_event，再按序检查自己写的文字："
+                 "含 L3 词 → 自报 3；否则含 L2 词 → 自报 2；否则含 L1 词 → 自报 1；"
+                 "三个级别的词都没出现 → 自报 0。判断本章为事件/揭示/兑现档时，"
+                 "把至少 1 个该级标记词自然嵌进 core_event，且避免同时写出更高级别的词"
+                 "（若已写出更高级词，就按更高级自报）。禁止凭事件强度感觉谎报高档。")
+    lines.append("pov 为本章主视角人物名（婴儿 POV 章节填'陆烬'，其余填实际主视角人物；"
+                 "每 10 章内陆烬 POV 章节数会受配额审计约束，日常章优先用养父视角）。")
     lines.append("")
-    lines.append("请为以下章节逐一输出（每章一行，共 %d 行）：" % len(chapters))
     lines.append("".join(f"ch{c}|" for c in chapters))
     return "\n".join(lines)
 
@@ -297,29 +334,53 @@ async def _generate_batch(prompt: str, logger: logging.Logger,
             text = text.strip("`")
             if text.startswith("json") or text.startswith("text"):
                 text = text[4:].strip()
-        # 行解析：每行 ch<N>|core_event|characters|boundary_note
-        parsed: list[dict] = []
-        for line in text.splitlines():
-            line = line.strip()
-            if not line or line.startswith("ch") is False:
-                continue
-            m = re.match(r"^ch(\d+)[|｜\s](.*)$", line)
-            if not m:
-                continue
-            ch = int(m.group(1))
-            fields = [f.strip() for f in re.split(r"[|｜]", m.group(2), maxsplit=3)]
-            core_event = fields[0] if fields else ""
-            chars = [c.strip() for c in fields[1].split(",") if c.strip()] if len(fields) > 1 else []
-            note = fields[2] if len(fields) > 2 and fields[2] not in ("无", "-") else None
-            parsed.append({"chapter": ch, "core_event": core_event,
-                           "characters": chars, "boundary_note": note})
+        parsed = _parse_batch_lines(text)
         if parsed:
             return parsed
         logger.warning("batch LLM text not parseable (attempt %d/%d): %s",
                        attempt + 1, retries + 1, text[:200])
-        continue
     logger.error("batch LLM exhausted retries: %s", last_err[:200])
     return []
+
+
+def _parse_batch_lines(text: str) -> list[dict]:
+    """行解析（提交 2.1）：每行 ch<N>|core_event|characters|boundary_note|escalation|pov。
+
+    - escalation：0-3 整数（OQ5：0 日常/1 事件/2 揭示/3 兑现）；缺字段/非 0-3 整数
+      = None（审计 1.4 升级重导一致性规则据此 needs_regenerate，防 LLM 谎报）。
+    - pov：主视角人物名；缺字段/无 缺省 "陆烬"（OQ2 POV 配额数据源；本生成器
+      产物恒带 pov，与旧 ch1–20 无此字段条目区分）。
+    """
+    parsed: list[dict] = []
+    # 脏文本守卫（与审计 is_clean_core_event 共用单一事实源：占位/字段名回显/
+    # 推理自证/规划骨架 一律不入 parsed → 该章进 missing 清单 → 批次重试）。
+    from novel_engine.scripts.audit_mid_outline import is_clean_core_event
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("ch") is False:
+            continue
+        m = re.match(r"^ch(\d+)[|｜\s](.*)$", line)
+        if not m:
+            continue
+        ch = int(m.group(1))
+        fields = [f.strip() for f in re.split(r"[|｜]", m.group(2), maxsplit=5)]
+        core_event = fields[0] if fields else ""
+        if not is_clean_core_event(core_event):
+            continue  # 占位/字段名回显/推理泄漏/规划骨架 = 该章未生成 → 缺失章重试路径
+        chars = [c.strip() for c in fields[1].split(",") if c.strip()] if len(fields) > 1 else []
+        note = fields[2] if len(fields) > 2 and fields[2] not in ("无", "-") else None
+        escalation = None
+        if len(fields) > 3 and fields[3] not in ("", "无", "-"):
+            try:
+                _v = int(fields[3])
+                escalation = _v if 0 <= _v <= 3 else None
+            except ValueError:
+                escalation = None
+        pov = fields[4] if len(fields) > 4 and fields[4] not in ("无", "-", "") else "陆烬"
+        parsed.append({"chapter": ch, "core_event": core_event,
+                       "characters": chars, "boundary_note": note,
+                       "escalation": escalation, "pov": pov})
+    return parsed
 
 
 async def _run(
@@ -422,6 +483,8 @@ async def _run(
                 entries[str(c)] = {
                     "chapter": c, "core_event": "",
                     "characters": [], "boundary_note": "需人工确认：本批生成失败，待重跑",
+                    # 失败兜底（2.1 定稿）：escalation=0（缺省日常级）、pov 缺省 "陆烬"
+                    "escalation": 0, "pov": "陆烬",
                 }
             continue
         for item in data:
@@ -436,6 +499,9 @@ async def _run(
                 "core_event": str(item.get("core_event", "")).strip(),
                 "characters": item.get("characters") or [],
                 "boundary_note": item.get("boundary_note") or None,
+                # 透传 LLM 行解析出的 escalation/pov（解析器已做 0-3 int 钳制 + pov 缺省）。
+                "escalation": item.get("escalation"),
+                "pov": item.get("pov") or "陆烬",
             }
         missing = [c for c in batch if str(c) not in entries]
         if missing:

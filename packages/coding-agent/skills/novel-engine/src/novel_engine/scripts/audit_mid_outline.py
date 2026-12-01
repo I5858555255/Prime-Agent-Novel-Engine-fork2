@@ -339,6 +339,26 @@ def load_escalation_markers(path: str | Path | None = None) -> dict:
     # 归一：L1/L2/L3 各为词表（list）。
     return {k: v for k, v in markers.items() if isinstance(v, list)}
 
+# 中纲条目 core_event 脏文本守卫（单一事实源：生成器 _parse_batch_lines + 审计
+# 两条写回路径共用，防 LLM 退化把模板占位/字段名回显/推理自证/节奏规划骨架写进
+# core_event 而误判 approved——HC5 无人值守静默放行防线）。
+_CLEAN_PLACEHOLDERS = {"", "需人工确认", "核心事件", "core_event", "（占位）"}
+_CLEAN_FIELD_ECHO = re.compile(r"^(core_event|核心事件)\s*[:：]")
+_CLEAN_LEAK_PATS = (
+    "核心事件里", "self=", "自报",
+    "→L", "L1。", "L2。", "L3。", "所以至少",
+    "escalation 为", "审计会", "needs_regenerate",
+    "intend L", "(intend", "hook:", "(implies", "implies ",
+)
+
+
+def is_clean_core_event(core_event: str) -> bool:
+    """core_event 是否为可判定正文（非占位/字段名回显/推理泄漏/规划骨架）。"""
+    ev = str(core_event or "")
+    if ev in _CLEAN_PLACEHOLDERS or _CLEAN_FIELD_ECHO.match(ev):
+        return False
+    return not any(p in ev for p in _CLEAN_LEAK_PATS)
+
 
 def derive_escalation_level(core_event: str, markers: dict | None = None) -> int:
     """按 OQ5 标记词表从 core_event 重导 escalation（防 LLM 谎报）。
@@ -554,18 +574,26 @@ def merge_batch(vid: str, start: int, end: int,
     if not merged:
         print(f"[error] 合并集为空（vid={vid} range=[{start},{end}]）")
         return 2
-    # 条目级：escalation 重导一致性（防 LLM 谎报死循环）+ POV 缺失。
+    # 条目级：escalation 重导一致性（防 LLM 谎报死循环）+ POV 缺失
+    # + 内容级 需人工确认 检测（与单文件审计第 4) 条同口径——HC5：人工确认请求
+    # 不得被批次模式静默写成 approved）。
     per_entry_flag: set[int] = set()
+    content_pending_human: set[int] = set()
     for ch, e in merged.items():
         ev = str(e.get("core_event", "") or "")
         esc = e.get("escalation")
-        if isinstance(esc, int) and not isinstance(esc, bool):
+        if not is_clean_core_event(ev) or "本批生成失败" in ev:
+            per_entry_flag.add(ch)  # 占位/字段名回显/推理泄漏/规划骨架 = needs_regenerate（不得 approved）
+        elif isinstance(esc, int) and not isinstance(esc, bool):
             if derive_escalation_level(ev, markers) != esc:
                 per_entry_flag.add(ch)
         elif esc is None:
             per_entry_flag.add(ch)  # 缺 escalation 字段 = needs_regenerate
         if e.get("pov") in (None, ""):
             per_entry_flag.add(ch)
+        if "需人工确认" in str(e.get("boundary_note") or "") \
+                or ev in ("需人工确认",) or "本批生成失败" in ev:
+            content_pending_human.add(ch)
     batch = run_batch_rules(merged)
     flagged = set(batch["escalation_window"]) | set(batch["family_quota"]) \
         | set(batch["pov_window"]) | set(batch["pov_missing"]) | per_entry_flag
@@ -573,6 +601,9 @@ def merge_batch(vid: str, start: int, end: int,
         f, data, e = file_of[ch]
         e["status"] = "needs_regenerate"
     # 逐文件写回（仅被合并范围覆盖的章；干净章写 approved）。
+    # HC5：内容级 pending_human（需人工确认/A 路线之外的 soft 命中等）不得被批次规则
+    # 覆盖成 approved（无人值守静默放行）——保留并计入退出码。
+    pending_human_chs: list[int] = []
     for f in files:
         data = _load_json(f)
         entries = data.get("entries", {}) or {}
@@ -584,7 +615,13 @@ def merge_batch(vid: str, start: int, end: int,
                 continue
             if not (start <= ch <= end):
                 continue  # 批外旧条目不动（Non-Goal：ch51+ 不重生成）
-            e["status"] = "needs_regenerate" if ch in flagged else "approved"
+            if ch in flagged:
+                e["status"] = "needs_regenerate"
+            elif ch in content_pending_human or e.get("status") == "pending_human":
+                pending_human_chs.append(ch)  # 内容级/存量人工确认请求，批次不覆盖
+                e["status"] = "pending_human"
+            else:
+                e["status"] = "approved"
             touched = True
         if touched and not no_write:
             if "audit" not in data.get("meta", {}):
@@ -599,14 +636,32 @@ def merge_batch(vid: str, start: int, end: int,
                        ("reveal_floor_reasons", "揭示下限")):
         if batch.get(key):
             print(f"[挂起] {label}: {batch[key]}")
-    return 1 if (flagged or batch["reveal_floor_reasons"]) else 0
+    if pending_human_chs:
+        print(f"[挂起] 内容级 pending_human（需人工确认，批次不覆盖）: {sorted(pending_human_chs)}")
+    return 1 if (flagged or pending_human_chs or batch["reveal_floor_reasons"]) else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit mid-level outline draft.")
-    parser.add_argument("path", help="Path to mid_outline JSON (or 'auto' to scan config/planning/)")
+    parser.add_argument("path", nargs="?", default=None,
+                       help="Path to mid_outline JSON (or 'auto' to scan config/planning/); "
+                            "omit in --merge mode")
     parser.add_argument("--no-write", action="store_true", help="只报告不写回 entry.status")
+    # 提交 1.4 批次模式：`--merge <vid> <start> <end>` 读同卷中纲（章范围化），
+    # 合并条目集跑批次级规则（升级窗口/族配额/POV 窗口/揭示下限 + escalation 重导一致性），
+    # 逐文件写回 per-entry status。与单文件模式互斥（--merge 时 path 省略）。
+    parser.add_argument("--merge", nargs=3, metavar=("VID", "START", "END"),
+                       help="批次模式：同卷章范围合并审计（写回 per-entry status）")
     args = parser.parse_args(argv)
+
+    if args.merge:
+        vid, start_s, end_s = args.merge
+        try:
+            start, end = int(start_s), int(end_s)
+        except ValueError:
+            print("[error] --merge 需要 <vid> <start> <end>（int）")
+            return 2
+        return merge_batch(vid, start, end, no_write=args.no_write)
 
     if args.path.lower() == "auto":
         candidates = sorted((ROOT / "config" / "planning").glob("mid_outline_*.json"))
@@ -687,8 +742,9 @@ def main(argv: list[str] | None = None) -> int:
         note = entry.get("boundary_note") or ""
         joined = f"{event} {', '.join(str(c) for c in chars)}"
 
-        # 1) 空条目（生成失败的占位）
-        if not event or event == "需人工确认" or "本批生成失败" in event:
+        # 1) 空条目/脏文本（与生成器 _parse_batch_lines + is_clean_core_event 共用守卫，
+        # 占位/字段名回显/推理泄漏/规划骨架 一律不得判 approved——HC5）。
+        if not event or not is_clean_core_event(event) or "本批生成失败" in event:
             empty.append(chapter)
             status_map[chapter] = "needs_regenerate"
             human_confirm.append((chapter, "中纲条目为空/本批生成失败，需重跑"))

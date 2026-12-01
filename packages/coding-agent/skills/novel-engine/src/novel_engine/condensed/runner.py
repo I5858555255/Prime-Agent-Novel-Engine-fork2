@@ -486,7 +486,8 @@ class CondensedPipeline:
         context = self._context(through=end)
         planning_dir = self.source / "config" / "planning"
         mo_entries = load_mid_outline_batch(planning_dir, start, end)
-        mo_digest = build_plan_digest(mo_entries)
+        # 提交 2.2：expected_range → 批内无 approved 条目章打"洗出"warning（可观测）。
+        mo_digest = build_plan_digest(mo_entries, expected_range=(start, end))
         contract = PLAN.format(start=start, end=end, chapters=self.settings.chapters,
                                total=self.settings.total_expanded_han,
                                budgets=dumps_compact({n: self.settings.chapter_budget(n) for n in range(start, end + 1)}),

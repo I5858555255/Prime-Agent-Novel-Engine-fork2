@@ -189,8 +189,8 @@ def test_pov_missing_field_returns_missing_entries():
 
 
 def test_reveal_floor_reads_registry_clue_plan():
-    """OQ3 定稿口径：registry clue_plan 章≤10 档数（提交 1 实读 = 1，提交 2 增档后 = 3）。"""
-    assert audit.registry_clue_plan_count_below_10() == 1
+    """OQ3 定稿口径：registry clue_plan 章≤10 档数（提交 2 F004 增档 ch9/ch10 后 = 3）。"""
+    assert audit.registry_clue_plan_count_below_10() == 3
 
 
 def test_reveal_floor_check_suspends_batch_when_below_threshold():

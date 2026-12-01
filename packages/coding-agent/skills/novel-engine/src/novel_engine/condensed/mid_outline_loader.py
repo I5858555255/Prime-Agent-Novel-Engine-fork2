@@ -51,12 +51,21 @@ def _extract_entries(data: dict, start: int, end: int) -> list[dict]:
             continue
         chars = entry.get("characters") or []
         boundary = entry.get("boundary_note")
-        result.append({
+        out = {
             "chapter": ch_num,
             "core_event": core_event,
             "characters": chars if isinstance(chars, list) else [],
             "boundary_note": boundary if isinstance(boundary, str) else None,
-        })
+        }
+        # 提交 2.2：escalation / pov 与 boundary_note 同款可选透传（缺字段 = 不出现在
+        # entry，build_plan_digest 因此不会给旧条目补造字段）。
+        esc = entry.get("escalation")
+        if isinstance(esc, int) and not isinstance(esc, bool):
+            out["escalation"] = esc
+        pov = entry.get("pov")
+        if isinstance(pov, str) and pov:
+            out["pov"] = pov
+        result.append(out)
     return result
 
 
@@ -96,8 +105,21 @@ def load_mid_outline_batch(planning_dir: str | Path, start: int, end: int) -> li
     return result
 
 
-def build_plan_digest(entries: list[dict]) -> str:
-    """Build a compact JSON string for PLAN prompt injection."""
+def build_plan_digest(entries: list[dict], expected_range: tuple[int, int] | None = None) -> str:
+    """Build a compact JSON string for PLAN prompt injection.
+
+    escalation/pov 与 boundary_note 同款可选透传（_extract_entries 缺字段 = 不出现在
+    entry，本函数不会给旧条目补造字段）。expected_range 提供时，批内缺失的章
+    （status 缺失/未 approved → _extract_entries 跳过）打 logger.warning（风险节
+    "洗出"可观测：LLM 自由规划这些章 = 升级/POV 设计数据被静默洗出）。"""
+    if expected_range:
+        have = {e["chapter"] for e in entries}
+        missing = [c for c in range(expected_range[0], expected_range[1] + 1) if c not in have]
+        if missing:
+            logger.warning(
+                "mid_outline 批内 %d 章无 approved 条目（status 缺失/未通过审计）→ "
+                "PLAN 对 ch%s 走自由规划（升级/POV 设计数据洗出）: %s",
+                len(missing), "、".join(map(str, missing[:10])), missing)
     if not entries:
         return "[]"
     items = []
@@ -109,6 +131,10 @@ def build_plan_digest(entries: list[dict]) -> str:
         }
         if e.get("boundary_note"):
             item["boundary_note"] = e["boundary_note"]
+        if "escalation" in e:
+            item["escalation"] = e["escalation"]
+        if e.get("pov"):
+            item["pov"] = e["pov"]
         items.append(item)
     return json.dumps(items, ensure_ascii=False, separators=(",", ":"))
 
