@@ -321,6 +321,287 @@ def _atomic_write_json(path: Path, data: dict) -> None:
         raise
 
 
+# ===========================================================================
+# 提交 1.4：4 条新确定性批次级审计规则（升级密度窗口 / 动作族配额 / 揭示下限 /
+# POV 配额）。纯函数 + 写回入口，供 main `--merge <vid> <start> <end>` 消费。
+# 数据源：escalation_markers + families = config/action_family_quota.json（HC2
+# 新门数据源，不 import 死配置 cross_scene_repeat.json）。
+# ===========================================================================
+
+def load_escalation_markers(path: str | Path | None = None) -> dict:
+    """OQ5 升级密度分级标记词表（action_family_quota.json 的 escalation_markers 键）。
+    逐级独立，命中任一词即取该级，多级命中取最高级，全不命中 = 0 日常。"""
+    p = Path(path) if path else ROOT / "config" / "action_family_quota.json"
+    data = _load_json(p)
+    markers = data.get("escalation_markers")
+    if not isinstance(markers, dict):
+        return {}
+    # 归一：L1/L2/L3 各为词表（list）。
+    return {k: v for k, v in markers.items() if isinstance(v, list)}
+
+
+def derive_escalation_level(core_event: str, markers: dict | None = None) -> int:
+    """按 OQ5 标记词表从 core_event 重导 escalation（防 LLM 谎报）。
+    多级命中取最高级（L3 > L2 > L1），全不命中 = 0（日常）。"""
+    if markers is None:
+        markers = load_escalation_markers()
+    if not markers:
+        return 0
+    level = 0
+    for lvl in ("L1", "L2", "L3"):
+        for w in markers.get(lvl, []):
+            if w and w in core_event:
+                level = int(lvl[1:])
+    return level
+
+
+def check_escalation_window(entries: dict) -> list[int]:
+    """升级密度窗口（任意 5 章绝对窗内 escalation=0 不得 >3 章）。返回违例窗内
+    全部 escalation=0 条目章号（仅零级条，非全部 5 条）；无 escalation 字段
+    的条目不参与（提交 1 中纲未重生成时全缺 → 返回 []）。"""
+    esc = {}
+    for cs, e in entries.items():
+        try:
+            ch = int(cs)
+        except (TypeError, ValueError):
+            continue
+        v = e.get("escalation")
+        if isinstance(v, int) and not isinstance(v, bool):
+            esc[ch] = v
+    flagged: set[int] = set()
+    for start in sorted(esc):
+        window = [esc.get(start + i) for i in range(5)]
+        if all(v is not None for v in window):
+            zeros = [start + i for i in range(5) if esc[start + i] == 0]
+            if len(zeros) > 3:
+                flagged.update(zeros)
+    return sorted(flagged)
+
+
+def check_family_quota_window(entries: dict, family_quota: dict | None = None) -> list[int]:
+    """动作族配额（10 章绝对窗，与 1.2 同数据源 action_family_quota.json）。
+    某族词表在窗口内 core_event/characters 文本命中求和 > per_10_chapter_max
+    → 窗口内该族关键词命中的条目全部章号。"""
+    if family_quota is None:
+        family_quota = _load_json(ROOT / "config" / "action_family_quota.json")
+    families = family_quota.get("families") or {}
+    cap = family_quota.get("per_10_chapter_max", 3)
+    if not families:
+        return []
+    text = {}
+    for cs, e in entries.items():
+        try:
+            ch = int(cs)
+        except (TypeError, ValueError):
+            continue
+        chars = e.get("characters")
+        chars_s = " ".join(str(c) for c in chars) if isinstance(chars, list) else str(chars or "")
+        text[ch] = f"{e.get('core_event', '')} {chars_s}"
+    flagged: set[int] = set()
+    for start in sorted(text):
+        window = [c for c in text if start <= c < start + 10]
+        if not window:
+            continue
+        for fam, words in families.items():
+            if isinstance(words, str):
+                words = [words]
+            hits = [c for c in window
+                    if any(w and w in text[c] for w in words)]
+            if len(hits) > cap:
+                flagged.update(hits)
+    return sorted(flagged)
+
+
+def check_pov_window(entries: dict, max_infant: int = 4) -> list[int]:
+    """POV 配额（每 10 章绝对窗婴儿 POV pov=="陆烬" ≤4 章）。超限窗口内全部
+    pov=="陆烬" 条目章号（重生成目标 = POV 再分配）。"""
+    pov = {}
+    for cs, e in entries.items():
+        try:
+            ch = int(cs)
+        except (TypeError, ValueError):
+            continue
+        pov[ch] = e.get("pov")
+    flagged: set[int] = set()
+    for start in sorted(pov):
+        window = [c for c in pov if start <= c < start + 10]
+        if not window:
+            continue
+        infants = [c for c in window if pov[c] == "陆烬"]
+        if len(infants) > max_infant:
+            flagged.update(infants)
+    return sorted(flagged)
+
+
+def pov_missing_entries(entries: dict) -> list[int]:
+    """无 pov 字段/缺失 = 该条 needs_regenerate（旧 ch1–20 条目无此字段，
+    提交 2 重生成后全部条目必有）。返回缺 pov 的章号。"""
+    out = []
+    for cs, e in entries.items():
+        try:
+            ch = int(cs)
+        except (TypeError, ValueError):
+            continue
+        if e.get("pov") in (None, ""):
+            out.append(ch)
+    return sorted(out)
+
+
+def registry_clue_plan_count_below_10(chapter_max: int = 10,
+                                      path: str | Path | None = None) -> int:
+    """OQ3 定稿口径：registry.json 全部 foreshadows 的 clue_plan 中 chapter ≤
+    chapter_max 的档数（直接读 registry，不经中纲 boundary_note——G4-2 裁定）。"""
+    p = Path(path) if path else ROOT / "config" / "foreshadow" / "registry.json"
+    data = _load_json(p)
+    n = 0
+    for fs in data.get("foreshadows", []):
+        for entry in fs.get("clue_plan", []) or []:
+            ch = entry.get("chapter")
+            if isinstance(ch, int) and not isinstance(ch, bool) and ch <= chapter_max:
+                n += 1
+    return n
+
+
+def check_reveal_floor(entries: dict, count: int, threshold: int = 3) -> list[str]:
+    """揭示下限（前 10 章 F 线索 ≥OQ3=3，registry clue_plan 口径）。
+    count < threshold → 返回机器可读原因列表（数据层修复 = registry 编辑，
+    非条目重生成；批次挂起）；count ≥ threshold → []。"""
+    if count < threshold:
+        return [f"揭示下限：registry clue_plan 前 10 章档数 {count} < OQ3 下限 {threshold}"
+                "（数据层违例，须 registry 编辑补档后重跑审计，批次挂起）"]
+    return []
+
+
+def run_batch_rules(entries: dict, reveal_floor_count: int | None = None,
+                    reveal_threshold: int = 3) -> dict:
+    """4 条新规则一次跑完（main `--merge` 批次预检消费）。返回
+    {escalation_window, family_quota, pov_window, pov_missing,
+     reveal_floor_reasons}；reveal_floor_count=None → 读 registry 实数。"""
+    if reveal_floor_count is None:
+        reveal_floor_count = registry_clue_plan_count_below_10()
+    return {
+        "escalation_window": check_escalation_window(entries),
+        "family_quota": check_family_quota_window(entries),
+        "pov_window": check_pov_window(entries),
+        "pov_missing": pov_missing_entries(entries),
+        "reveal_floor_reasons": check_reveal_floor(entries, reveal_floor_count, reveal_threshold),
+    }
+
+
+def write_back_batch_results(paths: list[Path], results: dict,
+                            no_write: bool = False) -> int:
+    """把批次规则结果写回各中纲文件 per-entry status（原子写；no_write 只报数）。
+    任一规则命中（escalation_window / family_quota / pov_window / pov_missing）
+    的章号 → 该条 needs_regenerate；干净条目 → approved。reveal_floor_reasons
+    非空 → 批次挂起（退出码 1，机器可读原因打印）。返回退出码（0 干净 / 1 挂起）。"""
+    flagged: set[int] = set()
+    for key in ("escalation_window", "family_quota", "pov_window", "pov_missing"):
+        flagged.update(results.get(key, []))
+    for reason in results.get("reveal_floor_reasons", []):
+        print(f"[揭示下限挂起] {reason}")
+    any_violation = bool(flagged) or bool(results.get("reveal_floor_reasons"))
+    for p in paths:
+        data = _load_json(p)
+        if not data:
+            continue
+        entries = data.get("entries", {})
+        if not no_write:
+            for cs, entry in entries.items():
+                try:
+                    ch = int(cs)
+                except (TypeError, ValueError):
+                    continue
+                entry["status"] = "needs_regenerate" if ch in flagged else "approved"
+            if "audit" not in data.get("meta", {}):
+                data.setdefault("meta", {})["audit"] = {}
+            data["meta"]["audit"]["last_run"] = True
+            _atomic_write_json(p, data)
+            print(f"[write] 批次规则写回 entry.status → {p.name}")
+    return 1 if any_violation else 0
+
+
+def merge_batch(vid: str, start: int, end: int,
+                planning_dir: Path | None = None, no_write: bool = False) -> int:
+    """`--merge <vid> <start> <end>` 模式（提交 1.4）：读同卷
+    mid_outline_<vid>_*.json 但只取章号 ∈ [start,end] 的条目（章范围化，
+    批外旧条目无 pov/escalation 字段，不排除则 POV 缺失/批次挂起误触发），
+    合并条目集跑批次级规则（升级窗口/族配额/POV 窗口/揭示下限），逐文件写回
+    per-entry status（仅写回各文件自身范围内被标记的章）。
+
+    升级重导一致性（防谎报）：合并集上对每条 escalation 与
+    derive_escalation_level(core_event) 不一致 → 该条 needs_regenerate。
+    返回退出码（0 干净 / 1 批次挂起）。"""
+    base = planning_dir or (ROOT / "config" / "planning")
+    files = sorted(base.glob(f"mid_outline_{vid}_*.json"))
+    if not files:
+        print(f"[error] 无同卷中纲 mid_outline_{vid}_*.json @ {base}")
+        return 2
+    markers = load_escalation_markers()
+    merged: dict[int, dict] = {}
+    file_of: dict[int, tuple[Path, dict, dict]] = {}
+    for f in files:
+        data = _load_json(f)
+        entries = data.get("entries", {}) or {}
+        meta = data.get("meta", {})
+        for cs, e in entries.items():
+            try:
+                ch = int(cs)
+            except (TypeError, ValueError):
+                continue
+            if start <= ch <= end:
+                merged[ch] = e
+                file_of[ch] = (f, data, e)
+    if not merged:
+        print(f"[error] 合并集为空（vid={vid} range=[{start},{end}]）")
+        return 2
+    # 条目级：escalation 重导一致性（防 LLM 谎报死循环）+ POV 缺失。
+    per_entry_flag: set[int] = set()
+    for ch, e in merged.items():
+        ev = str(e.get("core_event", "") or "")
+        esc = e.get("escalation")
+        if isinstance(esc, int) and not isinstance(esc, bool):
+            if derive_escalation_level(ev, markers) != esc:
+                per_entry_flag.add(ch)
+        elif esc is None:
+            per_entry_flag.add(ch)  # 缺 escalation 字段 = needs_regenerate
+        if e.get("pov") in (None, ""):
+            per_entry_flag.add(ch)
+    batch = run_batch_rules(merged)
+    flagged = set(batch["escalation_window"]) | set(batch["family_quota"]) \
+        | set(batch["pov_window"]) | set(batch["pov_missing"]) | per_entry_flag
+    for ch in sorted(flagged):
+        f, data, e = file_of[ch]
+        e["status"] = "needs_regenerate"
+    # 逐文件写回（仅被合并范围覆盖的章；干净章写 approved）。
+    for f in files:
+        data = _load_json(f)
+        entries = data.get("entries", {}) or {}
+        touched = False
+        for cs, e in entries.items():
+            try:
+                ch = int(cs)
+            except (TypeError, ValueError):
+                continue
+            if not (start <= ch <= end):
+                continue  # 批外旧条目不动（Non-Goal：ch51+ 不重生成）
+            e["status"] = "needs_regenerate" if ch in flagged else "approved"
+            touched = True
+        if touched and not no_write:
+            if "audit" not in data.get("meta", {}):
+                data.setdefault("meta", {})["audit"] = {}
+            data["meta"]["audit"]["last_run"] = True
+            _atomic_write_json(f, data)
+    print(f"[merge] vid={vid} range=[{start},{end}] 合并 {len(merged)} 条；"
+          f"标记 needs_regenerate {len(flagged & set(merged))} 条"
+          + ("（--no-write 未写回）" if no_write else ""))
+    for key, label in (("escalation_window", "升级密度窗口"), ("family_quota", "动作族配额"),
+                       ("pov_window", "POV 配额"), ("pov_missing", "POV 缺失"),
+                       ("reveal_floor_reasons", "揭示下限")):
+        if batch.get(key):
+            print(f"[挂起] {label}: {batch[key]}")
+    return 1 if (flagged or batch["reveal_floor_reasons"]) else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit mid-level outline draft.")
     parser.add_argument("path", help="Path to mid_outline JSON (or 'auto' to scan config/planning/)")

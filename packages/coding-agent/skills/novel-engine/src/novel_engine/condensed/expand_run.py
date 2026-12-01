@@ -79,6 +79,19 @@ SAT_REPAIR_TEMPLATE = """你是本小说的正文爽点强化修订者。以下�
 {prose}
 """
 
+GATE_REPAIR_TEMPLATE = """你是本小说的正文修订者。以下正文因章内段落复读（门 A intra_chapter_repeat）或闪回自创卡外行为（门 B behavior_drift）被验收阻断。
+请做【结构性修订】（与禁词换词修订不同，本模板显式允许删除/改写违规段）：
+1. 门 A：对复读段落对删除重复块，或将后段改写为不与前段重复的新段落（suspected_recap=True 的对优先整块删除——那是章内时间跳回顾复读）；
+2. 门 B：删除闪回自创的卡外新名词句，或将其改写为场景卡内既有内容的回声；
+3. 保留情节主线、因果、人物声线、场景顺序与章末状态；字数缺口由后续扩写/裁剪步骤回拉，本步只消解结构违例。
+只输出修订后的完整正文，不加任何标签或说明。
+【门 A/B 违规清单】
+{gate_violations}
+{forbidden_terms}
+【被阻断的正文】
+{prose}
+"""
+
 
 def _payoff_hint(card: dict) -> str:
     """Extract the chapter's designed payoff beats as a re-expand hint.
@@ -151,6 +164,30 @@ def _collect_violations(report: dict) -> list[str]:
             seen.add(v)
             out.append(v)
     return out
+
+
+def _collect_gate_violations(report: dict) -> list[str]:
+    """Collect gate A/B violation lines from a blocking report (prefix routing).
+
+    门 A detail = 每对一行 `intra_chapter_repeat: para{a}~para{b} ratio=.. suspected_recap=..`；
+    门 B detail = 每命中一行 `behavior_drift: '{词}' @ '{所在句≤40字}'`。
+    平级（禁词/婴儿自分析）blocking 不产门 A/B 行 -> 返回 []（解析器按 check
+    前缀分流，不再靠禁词方括号正则）。"""
+    lines: list[str] = []
+    for block in report.get("blocking", []):
+        if block.get("check") not in ("intra_chapter_repeat", "behavior_drift"):
+            continue
+        for line in str(block.get("detail", "")).splitlines():
+            if line.strip():
+                lines.append(line.strip())
+    return lines
+
+
+def _gate_violations_present(report: dict) -> bool:
+    """True when the report carries a gate A/B blocking entry (repair routing
+    prefers GATE_REPAIR_TEMPLATE over the reword-only REPAIR_TEMPLATE)."""
+    return any(b.get("check") in ("intra_chapter_repeat", "behavior_drift")
+               for b in report.get("blocking", []))
 
 
 def _forbidden_terms_block(chapter: int) -> str:
@@ -268,10 +305,20 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                        "strip_notes": notes, "violations": violations})
         if verdict == "PASS":
             break
-        # Gap 2: a block caused purely by forbidden terms / infant self-awareness
-        # phrases is reword-able. Spend a targeted repair round (reword only the
-        # violations) instead of stopping at the first block.
-        if violations and repair_rounds_used < max(1, max_rounds // 2):
+        # Gate-first repair routing (提交 1.1): when gate A/B violations are
+        # present, GATE_REPAIR_TEMPLATE (structural delete/rewrite allowed)
+        # takes precedence — reword-only REPAIR_TEMPLATE cannot fix the two
+        # legal gate actions (删重复块 / 删自创行为) and would guarantee a halt.
+        # Word-count gaps ride the existing continue/trim path below (the
+        # non-destructive guard han >= max(0.5·pre, pre−600) is unchanged).
+        gate_lines = _collect_gate_violations(report)
+        if gate_lines and repair_rounds_used < max(1, max_rounds // 2):
+            repair_rounds_used += 1
+            fix_prompt = GATE_REPAIR_TEMPLATE.format(
+                gate_violations="\n".join(gate_lines),
+                forbidden_terms=_forbidden_terms_block(manifest.get("chapter", 0)),
+                prose=prose)
+        elif violations and repair_rounds_used < max(1, max_rounds // 2):
             repair_rounds_used += 1
             if han < lo:
                 fix_prompt = REPAIR_EXPAND_TEMPLATE.format(

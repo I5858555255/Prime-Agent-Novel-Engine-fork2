@@ -544,8 +544,8 @@ class CondensedPipeline:
                 # one on the most payoff-like beat so L2/L3 have a catharsis target.
                 from . import satisfaction, story_arc
                 arc = story_arc.load_arc(satisfaction.arc_path())
-                if arc is not None and satisfaction.ensure_climax_payoff(value, arc):
-                    logger.info("L1 backfilled payoff beat on climax chapter %s", chapter)
+                if arc is not None and satisfaction.ensure_payoff_floor(value, arc):
+                    logger.info("L1 backfilled payoff beat on chapter %s", chapter)
                 return render_brief(value)
             contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter)
             for planning_attempt in range(3):

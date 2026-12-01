@@ -139,6 +139,71 @@ def draft_has_payoff(chapter):
 
 
 # ---------------------------------------------------------------------------
+# 提交 1.5：payoff band 泛化（PAYOFF_BANDS 新模块常量；HC1：既有常量
+# CLIMAX_MIN=4 / NON_CLIMAX_SAT_FLOOR=2 / SAT_RETRY_CAP=3 / SAT_VOLUME_TARGET=0.6
+# 字节冻结，新增常量允许）
+# ---------------------------------------------------------------------------
+
+# Payoff design bands by chapter range: (lo, hi, min_intensity, type_set|None).
+# Climax chapters keep the existing ensure_climax_payoff behavior (byte-invariant
+# path — the runner swaps the call to ensure_payoff_floor which routes climax to
+# the legacy logic). type_set None = unconstrained.
+PAYOFF_BANDS: dict[int, tuple[int, int, int, set[str] | None]] = {
+    1: (1, 30, 1, {"解压抑", "温情类"}),   # 婴儿带：intensity 1–2
+    2: (31, 90, 2, None),                  # 成长带：intensity ≥2
+}
+
+
+def payoff_depth(beat: dict) -> int:
+    """int(payload['intensity']) 强转（ch5 实案例 3.68→3）：band 判定前把
+    浮点 intensity 归一成 int。无 payoff / 非 dict → 0。"""
+    payoff = beat.get("payoff") if isinstance(beat, dict) else None
+    if not isinstance(payoff, dict):
+        return 0
+    value = payoff.get("intensity")
+    if isinstance(value, bool):
+        return 0
+    if isinstance(value, (int, float)):
+        return int(value)
+    return 0
+
+
+def ensure_payoff_floor(chapter: dict, arc: dict | None) -> bool:
+    """L1 band 泛化：climax 章走既有 ensure_climax_payoff 字节不变路径；
+    非 climax 章按 PAYOFF_BANDS 兜底——缺 payoff 的合成 intensity ∈ band，
+    有 payoff 但 int 强转后 < band 下限 的抬到 band 下限；已达下限不动。
+    返回是否改动 chapter（in-place）。"""
+    num = chapter.get("chapter")
+    if not isinstance(num, int):
+        return False
+    if num in climax_chapters(arc, [num]):
+        # Climax path: byte-invariant legacy behavior (regression-locked in
+        # test_satisfaction::test_payoff_climax_*).
+        return ensure_climax_payoff(chapter, arc)
+    for _lo, hi, min_intensity, type_set in PAYOFF_BANDS.values():
+        if not (_lo <= num <= hi):
+            continue
+        beats = [b for b in _beats(chapter) if isinstance(b, dict)]
+        if not beats:
+            return False
+        best = max(beats, key=lambda b: payoff_depth(b))
+        depth = payoff_depth(best)
+        if depth >= min_intensity:
+            # 已达 band 下限（int 强转后）→ 不重复补、不抬升。
+            return False
+        if "payoff" in best and isinstance(best["payoff"], dict) and best["payoff"].get("type"):
+            # 已有 payoff 但强度不足 → 抬到 band 下限（不造第二个 beat）。
+            best["payoff"]["intensity"] = min_intensity
+            return True
+        ptype = next(iter(type_set)) if type_set else "解压抑"
+        trigger = "".join(_CJK.findall(best.get("outcome", "") or best.get("action", "")))[:12] or "安抚"
+        best["payoff"] = {"type": ptype, "release_of": "本章压抑",
+                          "trigger": trigger, "intensity": min_intensity}
+        return True
+    return False
+
+
+# ---------------------------------------------------------------------------
 # L2: hard acceptance — a climax chapter payoff must ignite in the prose
 # ---------------------------------------------------------------------------
 

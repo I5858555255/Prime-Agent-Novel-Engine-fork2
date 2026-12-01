@@ -115,6 +115,182 @@ INFANT_SELF_AWARENESS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Gate A: intra_chapter_repeat — paragraph-level near-repeat detection.
+# Constants are inlined (NOT imported from the dead cross_scene_repeat.json
+# config). 0.6 happens to match that file's sentence-level gate value; the
+# min_len=12 paragraph threshold is gate-A-specific.
+# ---------------------------------------------------------------------------
+from difflib import SequenceMatcher as _SequenceMatcher
+
+GATE_A_MIN_LEN = 12
+GATE_A_RATIO = 0.6
+GATE_A_SUSPECTED_RECAP = 0.9
+
+_GATE_A_PUNCT = re.compile(r"[^\u4e00-\u9fff]")
+
+
+def _gate_a_normalize(paragraph: str) -> str:
+    return _GATE_A_PUNCT.sub("", paragraph)
+
+
+def intra_chapter_pairs(prose: str, min_len: int = GATE_A_MIN_LEN,
+                       ratio: float = GATE_A_RATIO) -> list[tuple[int, int, float]]:
+    """Paragraph pairs (i, j, ratio) in `prose` with normalized similarity
+    >= ratio. Paragraphs = newline-delimited blocks; blocks whose normalized
+    form is shorter than min_len CJK chars are skipped. Deterministic, no LLM."""
+    paras = [_gate_a_normalize(p) for p in re.split(r"\n+", prose)]
+    pairs: list[tuple[int, int, float]] = []
+    for i in range(len(paras)):
+        a = paras[i]
+        if len(a) < min_len:
+            continue
+        for j in range(i + 1, len(paras)):
+            b = paras[j]
+            if len(b) < min_len:
+                continue
+            r = _SequenceMatcher(None, a, b).ratio()
+            if r >= ratio:
+                pairs.append((i, j, r))
+    return pairs
+
+
+# ---------------------------------------------------------------------------
+# Gate B: behavior_drift — flashback-marker + out-of-card new-noun detection
+# (OQ4 v1 rule, OQ6 v2 mechanical expansion; single source of truth = the
+# design doc 遗留待定 OQ6 section).
+# ---------------------------------------------------------------------------
+GATE_B_FLASHBACK_MARKERS = ("想起", "那日", "记得", "回忆")
+# Clause window after the marker word: up to the first terminator or 12 chars.
+GATE_B_MAX_CLAUSE = 12
+# Function-character set (OQ6 v2): the clause is split on these; per segment
+# only even-aligned 2-grams are candidates (no segmenter dependency).
+GATE_B_STOP_CHARS = "的了吗呢吧啊嘛么得着过是在有和无不没这那此其且而或于对被把向从到自为因所里等将可要须会个只条碗口声"
+
+# Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
+# (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
+# setting_object_terms 76 = 225 entries, verbatim incl. duplicates). HC2:
+# inlined constant, NOT an import of the dead config file.
+GATE_B_STOP_WORDS = [
+    "雾", "迷雾", "浓雾", "雾气", "夜", "夜色", "深夜", "光",
+    "光线", "月光", "灯光", "风", "冷风", "天", "天空", "地",
+    "地面", "空气", "寒意", "冷意", "黑暗", "黑影", "阴影", "寂静",
+    "声音", "脚步", "气息", "时候", "地方", "样子", "病房", "床",
+    "门", "窗外", "屏幕", "数字", "一切", "世界", "交织", "人生",
+    "光芒", "凉意", "力气", "动作", "动静", "化作", "原地", "原本",
+    "变形", "口气", "嗓音", "声响", "声音", "天地", "契机", "寒意",
+    "开口", "念头", "情绪", "意识", "捕捉", "捕捉到", "方向", "无人",
+    "无力", "日子", "时间", "棱角", "气息", "气音", "沙哑", "生根",
+    "用力", "画面", "疼痛", "目光", "目的", "睁开", "睁眼", "神色",
+    "答案", "结果", "节奏", "落地", "记忆", "证明", "逻辑", "重量",
+    "镜头", "闭眼", "音节", "后背", "唇", "唇线", "喉咙", "嘴唇",
+    "嘴角", "头", "心", "心口", "心脏", "手", "手指", "手背",
+    "手腕", "手臂", "拇指", "指尖", "指甲", "指腹", "指节", "掌心",
+    "皮肤", "目光", "眉头", "眉梢", "眉眼", "眼", "眼眶", "眼睛",
+    "眼神", "眼窝", "眼角", "瞳孔", "神情", "神色", "肌肉", "肩",
+    "肩上", "肩头", "肩膀", "胸廓", "胸腔", "脚", "脸", "脸庞",
+    "脸颊", "血管", "表情", "身体", "轮廓", "静脉", "面颊", "额头",
+    "颧骨", "骨头", "骨架", "骨缝", "鼻", "乱石滩", "光痕", "光芒",
+    "冻土", "凉意", "土路", "地板", "地皮", "夜色", "夜风", "大氅",
+    "天地", "天空", "天花板", "寒意", "山风", "岩石", "床头", "床头柜",
+    "床尾", "微光", "斜阳", "村子", "村庄", "村门", "杯子", "林子",
+    "枯木", "树林", "树枝", "水杯", "河岸", "河水", "泥土", "浓雾",
+    "滴答声", "火光", "火把", "灯火", "玻璃", "病床", "百叶窗", "皱纹",
+    "监护仪", "石头", "石子", "碎石", "禁区", "篱笆", "缝隙", "脚步",
+    "茅屋", "茅草", "草丛", "草地", "荒坡", "荒草", "荒野", "药液",
+    "落叶", "衣服", "衣袍", "补丁", "轮子", "输液瓶", "输液管", "边缘",
+    "迷雾", "针头", "门缝", "雾", "雾气", "风", "风箱", "鬼火",
+    "黑暗",
+]
+
+
+_GATE_B_STOP_BIGRAMS: set[str] | None = None
+_REGISTRY_NAMES: set[str] | None = None
+
+
+def _gate_b_excluded_bigrams(card: dict) -> set[str]:
+    """Gate-B exclusion set (OQ6 v2): in-card CJK bigrams (package-level
+    union across ALL scenes) + character_registry proper names. Computed once
+    per check_prose call; the 225-word stop table contributes its own bigrams
+    at candidate-filter time, not here (it is prose-independent)."""
+    global _GATE_B_STOP_BIGRAMS, _REGISTRY_NAMES
+    if _GATE_B_STOP_BIGRAMS is None:
+        _GATE_B_STOP_BIGRAMS = set()
+        for w in GATE_B_STOP_WORDS:
+            c = "".join(re.findall(r"[\u4e00-\u9fff]", w))
+            _GATE_B_STOP_BIGRAMS.update(c[i:i + 2] for i in range(len(c) - 1))
+    if _REGISTRY_NAMES is None:
+        from .concept_terms import _DEFAULT_CONCEPT_PATH
+        try:
+            import json as _json
+            reg = _json.loads((_DEFAULT_CONCEPT_PATH.parent.parent
+                               / "planning" / "character_registry.json").read_text("utf-8"))
+            _REGISTRY_NAMES = {n for n in reg.get("characters", [])}
+        except Exception:
+            _REGISTRY_NAMES = set()
+    bigrams: set[str] = set()
+    texts: list[str] = []
+    for scene in card.get("scenes", []):
+        if not isinstance(scene, dict):
+            continue
+        for field in ("location", "time", "emotion"):
+            v = scene.get(field)
+            if isinstance(v, str):
+                texts.append(v)
+        for name in scene.get("cast", []) or []:
+            if isinstance(name, str):
+                texts.append(name)
+        for beat in scene.get("beats", []):
+            if not isinstance(beat, dict):
+                continue
+            for field in ("action", "outcome", "cause"):
+                v = beat.get(field)
+                if isinstance(v, str):
+                    texts.append(v)
+    joined = "".join(texts)
+    cj = "".join(re.findall(r"[\u4e00-\u9fff]", joined))
+    bigrams.update(cj[i:i + 2] for i in range(len(cj) - 1))
+    for name in _REGISTRY_NAMES:
+        cj2 = "".join(re.findall(r"[\u4e00-\u9fff]", name))
+        bigrams.update(cj2[i:i + 2] for i in range(len(cj2) - 1))
+    return bigrams
+
+
+def _gate_b_candidates(clause: str) -> list[str]:
+    """OQ6 v2 candidate extraction: strip non-CJK, split on stop-chars, take
+    even-aligned 2-grams per segment. No segmenter dependency."""
+    cj = "".join(re.findall(r"[\u4e00-\u9fff]", clause))
+    out: list[str] = []
+    for seg in re.split("[" + re.escape(GATE_B_STOP_CHARS) + "]", cj):
+        for i in range(0, len(seg) - 1, 2):
+            out.append(seg[i:i + 2])
+    return out
+
+
+def behavior_drift_hits(prose: str, card: dict) -> list[tuple[str, str]]:
+    """Gate-B out-of-card new-noun detection (OQ6 v2). Returns (word, ctx≤40字)
+    pairs: CJK 2-gram candidates in the clause after each flashback marker
+    (，/。/！/?/newline or ≤12 字) that fall outside the exclusion set
+    (card bigrams ∪ registry names ∪ inlined 225-word stop table)."""
+    excl = _gate_b_excluded_bigrams(card) | _GATE_B_STOP_BIGRAMS
+    hits: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for m in re.finditer("|".join(GATE_B_FLASHBACK_MARKERS), prose):
+        tail = prose[m.end():]
+        clause = re.match(r"[^，。！？?\n]*", tail).group(0)[: GATE_B_MAX_CLAUSE]
+        # detail context = the sentence containing the marker, ≤40 字 (human
+        # review aid; detection itself is decided on the clause window).
+        s_start = prose.rfind("。", 0, m.start()) + 1
+        s_end = prose.find("。", m.end())
+        if s_end == -1 or s_end > m.end() + 60:
+            s_end = min(len(prose), m.end() + 40)
+        ctx = prose[s_start:s_end][:40]
+        for cand in _gate_b_candidates(clause):
+            if cand and cand not in excl and cand not in seen:
+                seen.add(cand)
+                hits.append((cand, ctx))
+    return hits
+
 def han_count(text: str) -> int:
     return len(HAN.findall(text))
 
@@ -180,6 +356,27 @@ def check_prose(prose: str, card: dict, manifest: dict,
                          "stage": 1 if chapter <= STAGE1_MAX_CHAPTER else 2,
                          "waivable": True})
 
+    # 3.5 Gate A intra_chapter_repeat: paragraph-level near-repeat. 0+ pairs
+    # >= GATE_A_RATIO -> blocking (waivable=False; the only legal repairs are
+    # structural delete/rewrite, handled by GATE_REPAIR_TEMPLATE in expand_run).
+    gate_a_pairs = intra_chapter_pairs(prose)
+    if gate_a_pairs:
+        lines = [f"intra_chapter_repeat: para{i}~para{j} ratio={r:.2f} "
+                 f"suspected_recap={r >= GATE_A_SUSPECTED_RECAP}"
+                 for i, j, r in gate_a_pairs]
+        blocking.append({"check": "intra_chapter_repeat",
+                         "detail": "\n".join(lines),
+                         "pairs": len(gate_a_pairs),
+                         "waivable": False})
+
+    # 3.6 Gate B behavior_drift: out-of-card new-noun in a flashback-marker
+    # clause (OQ6 v2). Each candidate -> blocking line (waivable=False).
+    gate_b_hits = behavior_drift_hits(prose, card)
+    if gate_b_hits:
+        lines = [f"behavior_drift: '{w}' @ '{ctx}'" for w, ctx in gate_b_hits]
+        blocking.append({"check": "behavior_drift",
+                         "detail": "\n".join(lines),
+                         "waivable": False})
     # 5. Beat coverage heuristic: each beat's core action phrase must be echoed
     #    somewhere in the prose. CJK is not space-delimited, so we segment the
     #    beat action into 2-char shingles and require a coverage ratio

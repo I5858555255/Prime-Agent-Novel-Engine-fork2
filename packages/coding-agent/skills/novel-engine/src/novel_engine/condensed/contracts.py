@@ -5,6 +5,8 @@ import hashlib
 import json
 import re
 from difflib import SequenceMatcher
+from pathlib import Path
+
 from dataclasses import asdict, dataclass
 
 from .resources.count_han import han_count
@@ -114,7 +116,52 @@ def strings_optional(value):
     return strings(value)
 
 
-def validate_plan(plan, start, end, config, milestones=()):
+def load_action_family_quota(path=None):
+    """OQ1/OQ5 数据源 `config/action_family_quota.json`（两键：families +
+    escalation_markers；HC2 新门数据源，与死配置 cross_scene_repeat.json 无关）。
+    默认读包内 config；文件缺失/坏 JSON → {}（调用方视为无配额约束，防孤儿
+    测试保证默认路径被实际消费）。"""
+    p = path
+    if p is None:
+        p = Path(__file__).resolve().parent.parent / "config" / "action_family_quota.json"
+    try:
+        data = json.loads(Path(p).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def check_action_family_quota(plan, family_quota=None, per_10_chapter_max=None):
+    """OQ1 动作族配额（批级 ~30 行）：族词表关键词在批内事件 action/outcome
+    文本中的出现次数求和（逐族独立，10 章批窗口）；某族 > per_10_chapter_max
+    （默认 3）→ error（进既有 repair 轮次）。返回 errors 列表。"""
+    if family_quota is None:
+        family_quota = load_action_family_quota()
+    families = family_quota.get("families")
+    if not families:
+        return []
+    cap = int(per_10_chapter_max if per_10_chapter_max is not None
+              else family_quota.get("per_10_chapter_max", 3))
+    errors = []
+    for fam, words in families.items():
+        if not isinstance(words, list):
+            words = [words]
+        total = 0
+        for entry in plan.get("chapters", []):
+            if not isinstance(entry, dict):
+                continue
+            for event in entry.get("events", []) or []:
+                if not isinstance(event, dict):
+                    continue
+                text = str(event.get("action", "")) + str(event.get("outcome", ""))
+                total += sum(text.count(w) for w in words if isinstance(w, str))
+        if total > cap:
+            errors.append(
+                f"动作族「{fam}」10 章批内命中 {total} 次 > 上限 {cap}（OQ1 动作族配额），须换族词或分散到后续章节")
+    return errors
+
+
+def validate_plan(plan, start, end, config, milestones=(), family_quota=None):
     errors = []
     entries = plan.get("chapters")
     if not isinstance(entries, list) or not all(isinstance(e, dict) and type(e.get("chapter")) is int for e in entries) or [e.get("chapter") for e in entries] != list(range(start, end + 1)):
@@ -145,8 +192,9 @@ def validate_plan(plan, start, end, config, milestones=()):
             errors.append(f"第{chapter}章扩写预算不匹配")
         if chapter == 1 and re.search(r"产室|产妇|产婆接生", dumps(entry.get("events", []))):
             errors.append("第1章是迷雾边缘出现的弃婴，不可改成村内产妇分娩")
-    if errors:
-        return errors
+    # OQ1 动作族配额（批级）；追加在既有 per-entry 错误之后，
+    # 不短路后面的重复事件检查（保留原 early-return 语义：无 per-entry 错才走）。
+    errors.extend(check_action_family_quota(plan, family_quota=family_quota))
     for index, entry in enumerate(entries):
         matched = 0
         for other in entries[index + 1:]:
@@ -390,6 +438,16 @@ def validate_chapter(chapter, plan, state, previous_day, known_cast=()):
                 errors.append("状态变化缺少有效事件证据")
     if not nonempty(chapter.get("ending")):
         errors.append("缺少章节结束与后章交接")
+    # OQ2 对话下限：Σ dialogue_intents ≥2/章（"≥1 条承担塑造/推动"语义不可确定性
+    # 判定，不做校验——走 PLAN/DRAFT 提示词措辞）。
+    dialogue_total = 0
+    for s in chapter.get("scenes", []) or []:
+        if isinstance(s, dict):
+            dts = s.get("dialogue_intents")
+            if isinstance(dts, list):
+                dialogue_total += len(dts)
+    if dialogue_total < 2:
+        errors.append(f"对白下限：全章 Σ dialogue_intents={dialogue_total} < 2（OQ2 定稿），须补足对白")
     return errors
 
 

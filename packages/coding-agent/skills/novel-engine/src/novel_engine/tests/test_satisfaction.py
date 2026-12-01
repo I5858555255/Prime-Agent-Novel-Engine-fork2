@@ -230,3 +230,83 @@ def test_volume_ratio_dual_uses_per_chapter_floor():
     # no scored chapters -> no signal
     empty = volume_satisfaction_ratio_dual([], arc, climax_floor=4)
     assert empty["ratio"] is None and empty["drift_suspect"] is False
+
+
+# ---------------------------------------------------------------------------
+# 提交 1.5：ensure_payoff_floor band 泛化（PAYOFF_BANDS 新模块常量；HC1 既有常量冻结）
+# ---------------------------------------------------------------------------
+
+def _payoff_arc(ch):
+    return {"climax_at": {"chapters": [ch], "min": 4}}
+
+
+def _payoff_chapter(num):
+    return {"chapter": num, "scenes": [{"id": "S1", "beats": [
+        {"id": "S1-B1", "event_ids": ["E1"], "action": "陈老根锁抽屉", "payoff": None}]}]}
+
+
+def test_payoff_frozen_constants_unchanged():
+    """HC1：satisfaction 既有常量字节冻结（只新增常量，不改既有值）。"""
+    from novel_engine.condensed.satisfaction import (
+        CLIMAX_MIN, NON_CLIMAX_SAT_FLOOR, SAT_RETRY_CAP, SAT_VOLUME_TARGET, PAYOFF_BANDS)
+    assert CLIMAX_MIN == 4
+    assert NON_CLIMAX_SAT_FLOOR == 2
+    assert SAT_RETRY_CAP == 3
+    assert SAT_VOLUME_TARGET == 0.6
+    assert PAYOFF_BANDS[1] == (1, 30, 1, {"解压抑", "温情类"})
+    assert PAYOFF_BANDS[2][0] == 31 and PAYOFF_BANDS[2][1] == 90
+    assert PAYOFF_BANDS[2][2] >= 2 and PAYOFF_BANDS[2][3] is None
+
+
+def test_payoff_infant_band_missing_backfills_low_intensity():
+    from novel_engine.condensed.satisfaction import ensure_payoff_floor
+    ch7 = _payoff_chapter(7)
+    assert ensure_payoff_floor(ch7, _payoff_arc(15)) is True
+    payoff = ch7["scenes"][0]["beats"][0]["payoff"]
+    assert payoff["intensity"] in (1, 2)
+    assert payoff["type"] in ("解压抑", "温情类")
+
+
+def test_payoff_infant_band_present_low_not_duplicated():
+    from novel_engine.condensed.satisfaction import ensure_payoff_floor
+    ch8 = {"chapter": 8, "scenes": [{"id": "S1", "beats": [
+        {"id": "S1-B1", "action": "陈老根喂粥",
+         "payoff": {"type": "解压抑", "release_of": "饿", "trigger": "粥到", "intensity": 1}}]}]}
+    assert ensure_payoff_floor(ch8, _payoff_arc(15)) is False
+
+
+def test_payoff_band_31_90_requires_intensity_ge_2():
+    from novel_engine.condensed.satisfaction import ensure_payoff_floor
+    ch40 = _payoff_chapter(40)
+    assert ensure_payoff_floor(ch40, _payoff_arc(50)) is True
+    assert ch40["scenes"][0]["beats"][0]["payoff"]["intensity"] >= 2
+
+
+def test_payoff_climax_missing_still_backfills_intensity_3_5():
+    from novel_engine.condensed.satisfaction import ensure_climax_payoff, ensure_payoff_floor
+    ch15 = _payoff_chapter(15)
+    assert ensure_climax_payoff(ch15, _payoff_arc(15)) is True
+    assert ch15["scenes"][0]["beats"][0]["payoff"]["intensity"] in (3, 4, 5)
+    ch15b = _payoff_chapter(15)
+    assert ensure_payoff_floor(ch15b, _payoff_arc(15)) is True
+    assert ch15b["scenes"][0]["beats"][0]["payoff"]["intensity"] in (3, 4, 5)
+
+
+def test_payoff_climax_present_untouched():
+    from novel_engine.condensed.satisfaction import ensure_payoff_floor
+    ch15 = {"chapter": 15, "scenes": [{"id": "S1", "beats": [
+        {"id": "S1-B1", "action": "陆烬当众反制",
+         "payoff": {"type": "反转", "release_of": "压抑", "trigger": "翻牌", "intensity": 4}}]}]}
+    assert ensure_payoff_floor(ch15, _payoff_arc(15)) is False
+    assert ch15["scenes"][0]["beats"][0]["payoff"]["intensity"] == 4
+
+
+def test_payoff_int_coercion_on_float_intensity():
+    from novel_engine.condensed.satisfaction import ensure_payoff_floor, payoff_depth
+    assert payoff_depth({"payoff": {"intensity": 3.68, "type": "反转"}}) == 3
+    assert payoff_depth({"payoff": {"intensity": 2}}) == 2
+    assert payoff_depth({"payoff": None}) == 0
+    ch35 = {"chapter": 35, "scenes": [{"id": "S1", "beats": [
+        {"id": "S1-B1", "action": "陈老根喂粥",
+         "payoff": {"type": "解压抑", "release_of": "饿", "trigger": "粥到", "intensity": 2.7}}]}]}
+    assert ensure_payoff_floor(ch35, _payoff_arc(15)) is False
