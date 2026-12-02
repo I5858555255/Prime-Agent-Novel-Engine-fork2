@@ -5,18 +5,23 @@
 - 阳：旧根 ch6 稿实测 4 组 8 行偏移整块复读（L67–74 vs L75–82，实测 ratio=1.0）
   的 4 段原文内嵌为 CH6_REPEATED_PARAGRAPHS；
 - 阴：ch28 型（实测 0 对 ≥0.6）两短段内嵌。
-判定 = 段落两两 SequenceMatcher（规范化：去标点/空白；min_len=12、ratio≥0.6），
-命中 ≥1 对 → blocking，waivable=False；ratio≥0.9 → suspected_recap=True。
+- 门 A v3 双档（2026-12-02 爽感 G7 修复）：r >= GATE_A_BLOCKING_RATIO(0.9，真复读)
+  -> blocking（waivable=False，gate_a_dedup 确定性删后段兜底）；0.6 <= r < 0.9
+  （近重复/首尾呼应，SequenceMatcher 同场景高估）-> warning，不阻断。
 """
 from __future__ import annotations
 
 import json
+import re
+from difflib import SequenceMatcher
 
 from novel_engine.condensed.accept_check import (
+    GATE_A_BLOCKING_RATIO,
     GATE_A_MIN_LEN,
     GATE_A_RATIO,
     GATE_A_SUSPECTED_RECAP,
     check_prose,
+    gate_a_dedup,
 )
 
 # 实测 ch6 L67/75（组1）、L68/76、L69/77、L70/78 原文（4 段 ×2 重复 = 1.0 ratio 4 对）。
@@ -26,7 +31,10 @@ CH6_PARA_C = "他伸出手，在黑暗中摸索着，握住了陆烬小小的拳
 CH6_PARA_D = "夜色深沉，木屋在风雨中微微摇晃，却坚固得如同磐石。门上的木牌在风中叮当作响，声声响彻幽谷，宣告着这里的存在，也守护着这里的宁静。"
 CH6_REPEATED_PARAGRAPHS = [CH6_PARA_A, CH6_PARA_B, CH6_PARA_C, CH6_PARA_D,
                             CH6_PARA_A, CH6_PARA_B, CH6_PARA_C, CH6_PARA_D]
-
+# 软档夹具（v3，ch5/ch6 误报根因的复现）：CH6_PARA_A 的改写回声，规范化相似度
+# r≈0.88 ∈ [0.6, 0.9) —— 只进 warning，不进 blocking。
+SOFT_ECHO_A = "陈老根保持着这个姿势，一动不动。他的肩膀有些僵硬，但他不敢动，怕惊醒了孩子。窗外的风声更大了，呜呜作响，像是在诉说着什么古老的秘密。屋内的余烬快要熄灭，最后一丝红光在黑暗中挣扎了片刻，终于黯淡下去，只剩下纯粹的黑暗。"
+SOFT_ECHO_B = "陈老根保持着这个姿势，一动不动。他的肩膀有些僵硬，但他不敢动，怕惊醒了孩子。窗外的风声更大了，呜呜作响。屋内的余烬快要熄灭，最后一丝红光在黑暗中挣扎了片刻，终于黯淡下去，只剩一片沉静的黑。"
 # ch28 型：0 对 ≥0.6 的短段落（实测基率 0）。
 CH28_CLEAN = [
     "地下暖洞深处，黑暗浓稠得近乎固体，仿佛一堵墙，把洞外的一切隔开。",
@@ -55,6 +63,8 @@ def test_gate_a_constants_pinned():
     assert GATE_A_MIN_LEN == 12
     assert GATE_A_RATIO == 0.6
     assert GATE_A_SUSPECTED_RECAP == 0.9
+    assert GATE_A_BLOCKING_RATIO == GATE_A_SUSPECTED_RECAP  # v3 双档
+    assert GATE_A_BLOCKING_RATIO == 0.9
 
 
 def test_gate_a_positive_fires_blocking_with_recap_marks():
@@ -81,3 +91,40 @@ def test_gate_a_short_paragraphs_ignored():
     prose = "\n\n".join([short, short, "凑足字数。" * 500])
     report = check_prose(prose, _CARD, _MANIFEST)
     assert not any(b["check"] == "intra_chapter_repeat" for b in report["blocking"])
+
+
+def test_gate_a_soft_band_is_warning_only():
+    # v3：0.6 <= r < 0.9 的近重复（首尾呼应/同场景改写）不进 blocking，
+    # 只进 warnings（commit-1 误报根因：ch5 para0~85 r=0.61、ch6 r=0.77）。
+    report = check_prose(_prose([SOFT_ECHO_A, SOFT_ECHO_B]), _CARD, _MANIFEST)
+    assert not any(b["check"] == "intra_chapter_repeat" for b in report["blocking"])
+    warn = [w for w in report["warnings"] if w["check"] == "intra_chapter_repeat"]
+    assert len(warn) == 1, f"软档应恰好 1 条 warning：{warn}"
+    assert "suspected_recap=False (warning)" in warn[0]["detail"]
+
+
+def test_gate_a_dedup_deletes_later_paragraphs():
+    # v3：r>=0.9 复读对删后段（para4~7），前段（para0~3）保留。
+    prose = _prose(CH6_REPEATED_PARAGRAPHS)
+    new_prose, detail = gate_a_dedup(prose, lo=0)
+    joined = " ".join(detail)
+    assert "para0~para4" in joined and "para3~para7" in joined
+    # 复读后半被删：新正文里每段只出现一次
+    for para in (CH6_PARA_A, CH6_PARA_B, CH6_PARA_C, CH6_PARA_D):
+        assert new_prose.count(para) == 1
+
+
+def test_gate_a_dedup_refuses_when_han_below_lo():
+    # 删段会把字数打到 lo 以下 -> 拒绝（原样返回），detail 标 refused。
+    from novel_engine.condensed.accept_check import han_count
+    prose = _prose(CH6_REPEATED_PARAGRAPHS)  # 8 段 = 4 段 ×2 复读
+    lo = han_count(prose) - 5  # 删 4 段（~430 字）必破 lo，仅删 0 段不破
+    new_prose, detail = gate_a_dedup(prose, lo=lo)
+    assert new_prose == prose  # 拒绝 = 原样返回
+    assert detail and all("refused" in line for line in detail), detail
+
+
+def test_gate_a_dedup_noop_on_clean_prose():
+    prose = _prose(CH28_CLEAN)
+    new_prose, detail = gate_a_dedup(prose, lo=0)
+    assert new_prose == prose and detail == []

@@ -153,6 +153,25 @@ class CondensedPipeline:
         avoids the collision on the first draft instead of paying repair rounds.
         """
         return draft_guard(chapter)
+    def _draft_pov_guard(self, chapter):
+        """POV 收束（G7 Fix 1）：中纲指定章级 pov 时，把 DRAFT 场景卡 scenes[].pov
+        绑到章级 pov 上收束。无中纲条目 / 无 pov → 空串（零回归，不进合约身份）。
+
+        章级 pov 由审计 check_pov_window（每 10 章 ≤4 婴儿）生成；本函数只让
+        DRAFT 场景层遵守章层已定 pov，不引入新配额。"""
+        from .mid_outline_loader import load_mid_outline_batch
+        planning_dir = self.source / "config" / "planning"
+        entries = load_mid_outline_batch(planning_dir, chapter, chapter)
+        pov = entries[0].get("pov") if entries else None
+        if not isinstance(pov, str) or not pov:
+            return ""
+        if pov == "陆烬":
+            return ("\n\n【视角收束】本章中纲定婴儿视角（陆烬）为主：scenes[].pov 以陆烬为多数场景，"
+                   "至多 1 个场景可切陈老根外部视角；婴儿感知（冷/痛/饿/声音/光线/气味/抓握/凝视/哭闹）"
+                   "须写在陆烬视角内，不得独立成外部叙述场景。")
+        return ("\n\n【视角收束】本章中纲定主视角为 " + pov + "：scenes[].pov 以 " + pov + " 为多数场景，"
+               "婴儿视角（陆烬）场景至多 1/3；婴儿感知须写在 " + pov + " 的视角内（其所见/所闻/所抱），"
+               "不得独立成婴儿外部叙述场景。")
 
     def _op_draft_guard(self, name: str):
         """Guard block keyed by the operation name (plan_START_END or chapter_N).
@@ -548,7 +567,7 @@ class CondensedPipeline:
                 if arc is not None and satisfaction.ensure_payoff_floor(value, arc):
                     logger.info("L1 backfilled payoff beat on chapter %s", chapter)
                 return render_brief(value)
-            contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter)
+            contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter)
             for planning_attempt in range(3):
                 try:
                     payload, review = self._checked(f"chapter_{chapter}", contract, context,
@@ -564,7 +583,7 @@ class CondensedPipeline:
                     plan = self._replan_chapter(chapter, saved["issues"])
                     context = self._context(plan["cast"])
                     context["plan"] = plan
-                    contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter)
+                    contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter)
             payload["plan"] = plan
             review["chapter_hash"] = digest(payload)
             self.store.commit(payload, review)

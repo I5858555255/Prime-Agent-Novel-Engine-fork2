@@ -149,7 +149,7 @@ def draft_has_payoff(chapter):
 # path — the runner swaps the call to ensure_payoff_floor which routes climax to
 # the legacy logic). type_set None = unconstrained.
 PAYOFF_BANDS: dict[int, tuple[int, int, int, set[str] | None]] = {
-    1: (1, 30, 1, {"解压抑", "温情类"}),   # 婴儿带：intensity 1–2
+    1: (1, 30, 2, {"解压抑", "温情类"}),   # 婴儿带：intensity 下限 2（爽感深度调参 2026-12-02：旧下限 1 压住 G7 指标5 深度，抬到 2；type 不变）
     2: (31, 90, 2, None),                  # 成长带：intensity ≥2
 }
 

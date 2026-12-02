@@ -253,25 +253,25 @@ def test_payoff_frozen_constants_unchanged():
     assert NON_CLIMAX_SAT_FLOOR == 2
     assert SAT_RETRY_CAP == 3
     assert SAT_VOLUME_TARGET == 0.6
-    assert PAYOFF_BANDS[1] == (1, 30, 1, {"解压抑", "温情类"})
+    assert PAYOFF_BANDS[1] == (1, 30, 2, {"解压抑", "温情类"})  # 婴儿带下限 2（2026-12-02 爽感深度调参）
     assert PAYOFF_BANDS[2][0] == 31 and PAYOFF_BANDS[2][1] == 90
     assert PAYOFF_BANDS[2][2] >= 2 and PAYOFF_BANDS[2][3] is None
 
 
-def test_payoff_infant_band_missing_backfills_low_intensity():
+def test_payoff_infant_band_missing_backfills_at_band_floor():
     from novel_engine.condensed.satisfaction import ensure_payoff_floor
     ch7 = _payoff_chapter(7)
     assert ensure_payoff_floor(ch7, _payoff_arc(15)) is True
     payoff = ch7["scenes"][0]["beats"][0]["payoff"]
-    assert payoff["intensity"] in (1, 2)
+    assert payoff["intensity"] == 2  # 婴儿带 band 下限（2026-12-02 调参后 = 2）
     assert payoff["type"] in ("解压抑", "温情类")
 
 
-def test_payoff_infant_band_present_low_not_duplicated():
+def test_payoff_infant_band_present_at_floor_noop():
     from novel_engine.condensed.satisfaction import ensure_payoff_floor
     ch8 = {"chapter": 8, "scenes": [{"id": "S1", "beats": [
         {"id": "S1-B1", "action": "陈老根喂粥",
-         "payoff": {"type": "解压抑", "release_of": "饿", "trigger": "粥到", "intensity": 1}}]}]}
+         "payoff": {"type": "解压抑", "release_of": "饿", "trigger": "粥到", "intensity": 2}}]}]}
     assert ensure_payoff_floor(ch8, _payoff_arc(15)) is False
 
 

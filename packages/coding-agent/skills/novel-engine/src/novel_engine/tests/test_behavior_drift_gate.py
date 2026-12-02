@@ -15,9 +15,13 @@ OQ6 定稿 v2（已三夹具全量实跑验证）：
 """
 from __future__ import annotations
 
+import re
+
 from novel_engine.condensed.accept_check import (
+    GATE_B_COMMON_WORDS,
     GATE_B_FLASHBACK_MARKERS,
     GATE_B_MAX_CLAUSE,
+    GATE_B_NOUN_POS,
     GATE_B_STOP_WORDS,
     check_prose,
 )
@@ -84,7 +88,13 @@ def test_gate_b_constants_pinned():
     assert len(GATE_B_STOP_WORDS) == 225
     for w in ("迷雾", "眉头"):
         assert w in GATE_B_STOP_WORDS, f"停用表缺 {w}"
-
+    # v3：候选 = jieba 词级 + 内容名词词性过滤（n*/g，b 类名动兼类已剔除——
+    # ch8 redraft 证明 临走时(b) 为误报）；常用词族补 n 类普通词（番话）。
+    assert GATE_B_NOUN_POS == ("n", "nz", "ns", "nr", "ni", "ng", "g")
+    for w in ("多年", "白日", "雨夜", "雾里", "鲜明", "对比", "番话", "临走时",
+              "散发出", "触感", "根部", "布包", "残篇", "笔画", "场景",
+              "细节", "双手"):
+        assert w in GATE_B_COMMON_WORDS, f"常用词族缺 {w}"
 
 def test_gate_b_positive_ch6_flashback_fires():
     prose = _prose([
@@ -128,3 +138,22 @@ def test_gate_b_out_of_card_new_prop_fires():
     gate = [b for b in report["blocking"] if b["check"] == "behavior_drift"]
     assert gate, "卡外新道具 '玉佩' 应被门 B 拦下"
     assert "'玉佩'" in gate[0]["detail"]
+
+
+def test_gate_b_v3_false_positives_cleared():
+    """v3 回归（commit-1 误报根因）：闪回句里的普通功能词 + 偶对齐 2-gram
+    跨词切分噪声不得命中门 B（ch5/6/7 四章因此 un-digested 触发 driver 中止）。
+    命中词全集 = 白日/两位/旁边/多年/场雨/雨夜/栽进(→益冰噪声)/棵树 ——
+    无一为卡外自创关键行为。"""
+    prose = _prose([
+        "他想起白日集市上那两位妇人的眼神，那种混合着好奇与恐惧的目光。",
+        "他记得这棵树的旁边，曾有一块石头，那是猎户们歇脚的地方。",
+        "他想起多年前那场雨，雨水无声地渗进泥土。",
+        "他想起那只栽进雾里的灰隼，翅膀折了，再没能飞起来。",
+    ])
+    report = check_prose(prose, CH11_CARD, _MANIFEST)
+    gate = [b for b in report["blocking"] if b["check"] == "behavior_drift"]
+    fired = [w for line in "\n".join(b["detail"] for b in gate).splitlines()
+             for w in re.findall(r"'([^']+)' @", line)]
+    for w in ("白日", "两位", "旁边", "多年", "场雨", "雨夜", "益冰", "鲜明", "棵", "树"):
+        assert w not in fired, f"门 B v3 误报未清零：'{w}' 仍命中（{fired}）"

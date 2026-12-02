@@ -17,7 +17,8 @@ import httpx
 
 from novel_engine.core.env_bootstrap import load_project_env
 
-from .accept_check import check_prose, extract_prose, han_count, load_card, load_manifest, INFANT_SELF_AWARENESS
+from .accept_check import (check_prose, extract_prose, han_count, load_card,
+                           load_manifest, INFANT_SELF_AWARENESS, gate_a_dedup)
 from .contracts import dumps
 from .synonym_repair import deterministic_repair
 from . import observability, quality_store
@@ -392,6 +393,17 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
         print(f"[expand ch{manifest['chapter']}] deterministic repair MISSED (will fall back to waiver): {missed_tokens}",
               flush=True)
     final_prose = repaired
+    # Deterministic Gate-A dedup (v3): delete the later paragraph of each
+    # verbatim-recap pair (ratio >= 0.9). The LLM GATE_REPAIR path leaves
+    # verbatim duplicates behind (commit-1 evidence: ch4 para34~35 ratio=1.00
+    # survived a --redraft); structural deletion is the only legal fix and it
+    # is done here, deterministically. Refuses (keeps prose) when deleting
+    # would drop the han count below `lo` — the word_count guard owns that.
+    deduped, dedup_detail = gate_a_dedup(final_prose, lo=lo)
+    if dedup_detail:
+        for line in dedup_detail:
+            print(f"[expand ch{manifest['chapter']}] gate_a_dedup: {line}", flush=True)
+    final_prose = deduped
     out = out_dir or package
     final_path = out / f"expanded_draft_ch{manifest['chapter']:04d}.md"
     final_path.write_text(final_prose, encoding="utf-8")

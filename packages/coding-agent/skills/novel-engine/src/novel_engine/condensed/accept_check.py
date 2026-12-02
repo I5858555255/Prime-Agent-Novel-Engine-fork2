@@ -2,8 +2,8 @@
 
 Input: an expansion package directory (the one exported by export.py) and the
 model-generated prose file. Output: JSON report with blocking/warning findings.
-Stdlib only; runs standalone or as `python -m novel_engine.condensed.accept_check`.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,8 @@ import json
 import re
 import sys
 from pathlib import Path
+import jieba
+import jieba.posseg as jieba_posseg
 
 try:
     from novel_engine.core.env_bootstrap import load_project_env
@@ -126,6 +128,13 @@ from difflib import SequenceMatcher as _SequenceMatcher
 GATE_A_MIN_LEN = 12
 GATE_A_RATIO = 0.6
 GATE_A_SUSPECTED_RECAP = 0.9
+# v3 (2026-12-02, post G7-fail root cause): two-tier Gate A. r >= 0.9 (the
+# suspected_recap band = true verbatim recap) stays BLOCKING; 0.6 <= r < 0.9
+# is a near-repeat WARNING. SequenceMatcher over-estimates same-scene
+# text (ch5 para0~85 r=0.61 head-tail echo, ch6 para17~18 r=0.77) and the
+# blocking tier mis-fired on those. The warning stays visible in the report
+# but never blocks; the true-recap band is still repaired by gate_a_dedup.
+GATE_A_BLOCKING_RATIO = GATE_A_SUSPECTED_RECAP
 
 _GATE_A_PUNCT = re.compile(r"[^\u4e00-\u9fff]")
 
@@ -155,17 +164,72 @@ def intra_chapter_pairs(prose: str, min_len: int = GATE_A_MIN_LEN,
     return pairs
 
 
-# ---------------------------------------------------------------------------
-# Gate B: behavior_drift — flashback-marker + out-of-card new-noun detection
-# (OQ4 v1 rule, OQ6 v2 mechanical expansion; single source of truth = the
-# design doc 遗留待定 OQ6 section).
-# ---------------------------------------------------------------------------
+def gate_a_dedup(prose: str, min_len: int = GATE_A_MIN_LEN,
+                 blocking_ratio: float = GATE_A_BLOCKING_RATIO,
+                 lo: int | None = None) -> tuple[str, list[str]]:
+    """Deterministic Gate-A repair: delete the LATER paragraph of each
+    r >= blocking_ratio pair. Structural deletion is the only legal fix
+    (GATE_REPAIR_TEMPLATE's LLM path leaves verbatim duplicates behind —
+    commit-1 evidence: ch4 para34~35 r=1.00 survived a --redraft).
+
+    Paragraphs are the same units `intra_chapter_pairs` reports on
+    (newline-delimited blocks), so deleting index j removes exactly the
+    reported later half. Output paragraphs rejoin with double newlines
+    (normalization: no checker reads paragraph separators — han count,
+    beat coverage and the repeat detector all ignore whitespace layout).
+
+    Returns (new_prose, detail): detail = one line per deleted pair, or
+    refusal notes when the deletion would push the han count below `lo`
+    (original prose returned unchanged; the word_count guard owns that)."""
+    s = prose.strip()
+    pairs = intra_chapter_pairs(s, min_len, blocking_ratio)
+    if not pairs:
+        return prose, []
+    blocks = re.split(r"\n+", s)
+    drop: set[int] = set()
+    detail: list[str] = []
+    for i, j, r in pairs:
+        drop.add(j)
+        detail.append(f"para{i}~para{j} ratio={r:.2f}")
+    new_prose = "\n\n".join(b for idx, b in enumerate(blocks) if idx not in drop)
+    if lo is not None and han_count(new_prose) < lo:
+        return prose, [f"gate_a_dedup refused (han {han_count(s)} -> "
+                       f"{han_count(new_prose)} < lo {lo}): {d}" for d in detail]
+    return new_prose, detail
+
+
+# Gate B: behavior_drift — out-of-card new-noun in flashback-clause detection
+# (OQ4 v1 rule, OQ6 v2 mechanical 225-word stop table inlined per HC2,
+# OQ6 v3 2026-12-02 post G7-fail root cause: word-level candidates).
+# v2's even-aligned 2-gram candidate rule flagged ordinary flashback-clause
+# words (白日 t, 两位 m, 旁边 f) and cross-boundary split noise (栽进→益冰,
+# 一棵树→棵树) as out-of-card drift, undigestible by redraft (4 undigested
+# chapters > cap 3 aborted the v2 trial). v3 = jieba word-level candidates
+# filtered to content-noun POS classes; GATE_B_COMMON_WORDS adds the
+# n-class common words the POS filter alone cannot drop.
 GATE_B_FLASHBACK_MARKERS = ("想起", "那日", "记得", "回忆")
 # Clause window after the marker word: up to the first terminator or 12 chars.
 GATE_B_MAX_CLAUSE = 12
-# Function-character set (OQ6 v2): the clause is split on these; per segment
-# only even-aligned 2-grams are candidates (no segmenter dependency).
-GATE_B_STOP_CHARS = "的了吗呢吧啊嘛么得着过是在有和无不没这那此其且而或于对被把向从到自为因所里等将可要须会个只条碗口声"
+# OQ6 v3: content-noun POS classes kept as Gate-B candidates. Verbs/adjectives
+# (a), adverbs, numerals/quantifiers (m/mq), spatial (f), time (t), pronouns
+# (r) and split-noise are all dropped by the POS filter. 'b' (dual
+# noun/verb words) is EXCLUDED: jieba tags ordinary verbal words like 临走时
+# as 'b', which ch8's redraft proved false-positive (the gate targets
+# out-of-card proper nouns/props, not verbal collocations).
+GATE_B_NOUN_POS = ("n", "nz", "ns", "nr", "ni", "ng", "g")
+# OQ6 v3 common-word family: n-class ordinary words that legitimately appear in
+# flashback clauses (time/aspect words, common collocations). The POS filter
+# already drops t/m/f/a classes; these need explicit listing.
+GATE_B_COMMON_WORDS = [
+    "昨日", "往日", "昔日", "从前", "当初", "多年", "白日", "清晨", "雨夜",
+    "此刻", "当时", "鲜明", "对比", "雾里", "鲜明对比", "番话", "临走", "临走时",
+    # ch17/21 取证：n 类普通描述词（jieba 误标 n，实为一般名词/体感词），非卡外自创行为
+    "散发出", "触感", "根部",
+    # ch26/36 取证：通用名词（jieba 误标 n，实为普通器物/场景/文字名词），非卡外自创关键行为
+    "布包", "残篇", "笔画", "场景",
+    # ch47 取证：普通名词（jieba 误标 n，记忆/身体部位类），非卡外自创关键行为
+    "细节", "双手",
+]
 
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
@@ -204,21 +268,17 @@ GATE_B_STOP_WORDS = [
 ]
 
 
-_GATE_B_STOP_BIGRAMS: set[str] | None = None
 _REGISTRY_NAMES: set[str] | None = None
 
 
-def _gate_b_excluded_bigrams(card: dict) -> set[str]:
-    """Gate-B exclusion set (OQ6 v2): in-card CJK bigrams (package-level
-    union across ALL scenes) + character_registry proper names. Computed once
-    per check_prose call; the 225-word stop table contributes its own bigrams
-    at candidate-filter time, not here (it is prose-independent)."""
-    global _GATE_B_STOP_BIGRAMS, _REGISTRY_NAMES
-    if _GATE_B_STOP_BIGRAMS is None:
-        _GATE_B_STOP_BIGRAMS = set()
-        for w in GATE_B_STOP_WORDS:
-            c = "".join(re.findall(r"[\u4e00-\u9fff]", w))
-            _GATE_B_STOP_BIGRAMS.update(c[i:i + 2] for i in range(len(c) - 1))
+def _gate_b_excluded_words(card: dict) -> set[str]:
+    """Gate-B exclusion seed (OQ6 v3): word-level union of the inlined
+    stop table + OQ6 v3 common-word family + character_registry proper
+    names + jieba word-set of the in-card text (all scenes, package-level
+    union). Prose-independent; the stop table's words enter as words, not
+    as v2 bigrams (candidates are now whole jieba words, so bigram
+    exclusion is obsolete and would mis-filter e.g. 玉佩 via 玉佩 bigram)."""
+    global _REGISTRY_NAMES
     if _REGISTRY_NAMES is None:
         from .concept_terms import _DEFAULT_CONCEPT_PATH
         try:
@@ -228,7 +288,8 @@ def _gate_b_excluded_bigrams(card: dict) -> set[str]:
             _REGISTRY_NAMES = {n for n in reg.get("characters", [])}
         except Exception:
             _REGISTRY_NAMES = set()
-    bigrams: set[str] = set()
+    words: set[str] = set(GATE_B_STOP_WORDS) | set(GATE_B_COMMON_WORDS)
+    words |= set(_REGISTRY_NAMES)
     texts: list[str] = []
     for scene in card.get("scenes", []):
         if not isinstance(scene, dict):
@@ -247,32 +308,33 @@ def _gate_b_excluded_bigrams(card: dict) -> set[str]:
                 v = beat.get(field)
                 if isinstance(v, str):
                     texts.append(v)
-    joined = "".join(texts)
-    cj = "".join(re.findall(r"[\u4e00-\u9fff]", joined))
-    bigrams.update(cj[i:i + 2] for i in range(len(cj) - 1))
-    for name in _REGISTRY_NAMES:
-        cj2 = "".join(re.findall(r"[\u4e00-\u9fff]", name))
-        bigrams.update(cj2[i:i + 2] for i in range(len(cj2) - 1))
-    return bigrams
+    words |= {w for w in jieba.lcut("".join(texts))
+              if re.fullmatch(r"[\u4e00-\u9fff]{1,}", w or "")}
+    return words
 
 
 def _gate_b_candidates(clause: str) -> list[str]:
-    """OQ6 v2 candidate extraction: strip non-CJK, split on stop-chars, take
-    even-aligned 2-grams per segment. No segmenter dependency."""
-    cj = "".join(re.findall(r"[\u4e00-\u9fff]", clause))
+    """OQ6 v3 candidate extraction: jieba word-level, keep only CJK words
+    in content-noun POS classes (GATE_B_NOUN_POS). Kills v2's even-aligned
+    2-gram split noise (栽进→益冰, 一棵树→棵树) and ordinary functional
+    words (白日 t / 两位 m / 旁边 f / 多年 m are non-noun and dropped by
+    the POS filter; n-class ordinary words are covered by
+    GATE_B_COMMON_WORDS / the stop table)."""
     out: list[str] = []
-    for seg in re.split("[" + re.escape(GATE_B_STOP_CHARS) + "]", cj):
-        for i in range(0, len(seg) - 1, 2):
-            out.append(seg[i:i + 2])
+    for w, f in jieba_posseg.cut(clause):
+        c = "".join(ch for ch in w if "\u4e00" <= ch <= "\u9fff")
+        if len(c) < 2 or f not in GATE_B_NOUN_POS:
+            continue
+        out.append(c)
     return out
 
 
 def behavior_drift_hits(prose: str, card: dict) -> list[tuple[str, str]]:
-    """Gate-B out-of-card new-noun detection (OQ6 v2). Returns (word, ctx≤40字)
-    pairs: CJK 2-gram candidates in the clause after each flashback marker
-    (，/。/！/?/newline or ≤12 字) that fall outside the exclusion set
-    (card bigrams ∪ registry names ∪ inlined 225-word stop table)."""
-    excl = _gate_b_excluded_bigrams(card) | _GATE_B_STOP_BIGRAMS
+    """Gate-B out-of-card new-noun detection (OQ6 v3). Returns (word, ctx≤40字)
+    pairs: jieba content-noun candidates in the clause after each flashback
+    marker (，/。/！/?/newline or ≤12 字) that fall outside the exclusion
+    seed (stop table ∪ common words ∪ registry names ∪ in-card word set)."""
+    excl = _gate_b_excluded_words(card)
     hits: list[tuple[str, str]] = []
     seen: set[str] = set()
     for m in re.finditer("|".join(GATE_B_FLASHBACK_MARKERS), prose):
@@ -356,18 +418,28 @@ def check_prose(prose: str, card: dict, manifest: dict,
                          "stage": 1 if chapter <= STAGE1_MAX_CHAPTER else 2,
                          "waivable": True})
 
-    # 3.5 Gate A intra_chapter_repeat: paragraph-level near-repeat. 0+ pairs
-    # >= GATE_A_RATIO -> blocking (waivable=False; the only legal repairs are
-    # structural delete/rewrite, handled by GATE_REPAIR_TEMPLATE in expand_run).
+    # 3.5 Gate A intra_chapter_repeat: two-tier (v3, post G7-fail root cause).
+    # r >= GATE_A_BLOCKING_RATIO (0.9, true verbatim recap) -> blocking
+    # (waivable=False; repaired by gate_a_dedup / GATE_REPAIR_TEMPLATE);
+    # GATE_A_RATIO <= r < 0.9 (near-repeat, e.g. ch5 head-tail echo 0.61,
+    # ch6 same-scene over-estimate 0.77) -> warning only: visible in the
+    # report, never blocks acceptance.
     gate_a_pairs = intra_chapter_pairs(prose)
-    if gate_a_pairs:
+    hard = [(i, j, r) for i, j, r in gate_a_pairs if r >= GATE_A_BLOCKING_RATIO]
+    soft = [(i, j, r) for i, j, r in gate_a_pairs if r < GATE_A_BLOCKING_RATIO]
+    if hard:
         lines = [f"intra_chapter_repeat: para{i}~para{j} ratio={r:.2f} "
-                 f"suspected_recap={r >= GATE_A_SUSPECTED_RECAP}"
-                 for i, j, r in gate_a_pairs]
+                 f"suspected_recap=True" for i, j, r in hard]
         blocking.append({"check": "intra_chapter_repeat",
                          "detail": "\n".join(lines),
-                         "pairs": len(gate_a_pairs),
+                         "pairs": len(hard),
                          "waivable": False})
+    if soft:
+        lines = [f"intra_chapter_repeat: para{i}~para{j} ratio={r:.2f} "
+                 f"suspected_recap=False (warning)" for i, j, r in soft]
+        warnings.append({"check": "intra_chapter_repeat",
+                         "detail": "\n".join(lines),
+                         "pairs": len(soft)})
 
     # 3.6 Gate B behavior_drift: out-of-card new-noun in a flashback-marker
     # clause (OQ6 v2). Each candidate -> blocking line (waivable=False).
