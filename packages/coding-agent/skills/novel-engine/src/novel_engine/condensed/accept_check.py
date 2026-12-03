@@ -246,6 +246,9 @@ GATE_B_COMMON_WORDS = [
     "布包", "残篇", "笔画", "场景",
     # ch47 取证：普通名词（jieba 误标 n，记忆/身体部位类），非卡外自创关键行为
     "细节", "双手",
+    # ch2/7/8 v3 扩写取证：普通名词/体感/器物词（jieba 误标 n，非卡外自创关键行为）；
+    # 月龄 = R3 canon 锚点词（月龄基线合规正文，不得被门 B 拦）
+    "群村", "石磨", "灰尘", "经验", "药农", "空虚", "水光", "幽光", "月龄", "衣袖", "力道",
 ]
 
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
