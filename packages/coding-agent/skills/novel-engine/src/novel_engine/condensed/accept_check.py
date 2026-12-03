@@ -253,6 +253,8 @@ GATE_B_COMMON_WORDS = [
     "碗沿", "模样", "气味",
     # ch20/22 v3 扩写取证：普通名词（jieba 误标 n，见闻/感官/状态类），非卡外自创关键行为
     "见闻", "那串", "睡梦中",
+    # ch24/27 v3 扩写取证：普通名词（jieba 误标 n，职业/感官/自然/称谓类），非卡外自创关键行为
+    "猎人", "音调", "母亲", "潮水",
 ]
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +

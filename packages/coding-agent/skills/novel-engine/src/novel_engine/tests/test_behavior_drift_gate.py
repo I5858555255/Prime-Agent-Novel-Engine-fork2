@@ -96,7 +96,8 @@ def test_gate_b_constants_pinned():
               "细节", "双手",
               "群村", "石磨", "灰尘", "经验", "药农", "空虚", "水光", "幽光", "月龄", "衣袖", "力道",
               "碗沿", "模样", "气味",
-              "见闻", "那串", "睡梦中"):
+              "见闻", "那串", "睡梦中",
+              "猎人", "音调", "母亲", "潮水"):
         assert w in GATE_B_COMMON_WORDS, f"常用词族缺 {w}"
 
 def test_gate_b_positive_ch6_flashback_fires():
