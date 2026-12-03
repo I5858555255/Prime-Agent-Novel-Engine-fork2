@@ -34,7 +34,7 @@ from . import quality_store
 # model could not manufacture (satisfaction.payoff_hard_block marks it
 # waivable by design) slipped through). Word-count / metadata /
 # beat-coverage blocks are never waivable.
-WAIVABLE_CHECKS = {"cognition_boundary", "infant_self_awareness", "payoff_not_ignited"}
+WAIVABLE_CHECKS = {"cognition_boundary", "infant_self_awareness", "payoff_not_ignited", "modern_drift"}
 
 
 def mark_verified(package: Path, program_report: Path, llm_report: Path | None = None,

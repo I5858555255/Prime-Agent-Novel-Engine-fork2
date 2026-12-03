@@ -80,6 +80,23 @@ def stage_forbidden_terms(chapter: int, subject: str | None = None) -> list[str]
     dynamic = forbidden_for_chapter(chapter, base, subject)
     return list(dict.fromkeys(dynamic))
 
+# R4 语体漂移门（设计 §R4）：现代分析/系统论词汇词表。独立于认知边界词表
+#（STAGE1_FORBIDDEN），避免污染其"章阶段"语义——语体漂移是全卷硬约束
+#（古风村落叙事不得出现"系统/变量/频率/数据/建模/阈值"一类现代分析措辞，
+# 含 ch9 实测漂移词：物理封闭/自我节奏控制/视觉对光影变化敏感），与阶段无关。
+MODERN_DRIFT_TERMS = [
+    "物理封闭", "自我节奏控制", "视觉对光影变化敏感",
+    "系统", "变量", "频率", "数据", "建模", "阈值", "数据化",
+    "条件反射", "神经反射", "精准", "曲线", "参数", "量化",
+    "逻辑化", "规律化", "抽象出", "总结出",
+]
+
+
+def style_drift_terms(chapter: int, subject: str | None = None) -> list[str]:
+    """R4 语体漂移词表（stage_forbidden_terms 的兄弟函数）：章无关，全卷
+    生效；subject 参数保留仅为与认知边界函数同签名（词表本身不受正文影响）。"""
+    return list(MODERN_DRIFT_TERMS)
+
 
 def perception_forbidden_terms(chapter: int, subject: str | None = None) -> list[str]:
     """Terms forbidden in beat action/outcome (perception layer) and in prose.
@@ -449,6 +466,14 @@ def check_prose(prose: str, card: dict, manifest: dict,
         blocking.append({"check": "behavior_drift",
                          "detail": "\n".join(lines),
                          "waivable": False})
+    # 3.7 R4 语体漂移门 modern_drift：现代分析/系统论词表命中 → blocking
+    #（waivable=True，同 cognition_boundary；词表门非结构门，可由 waiver 放行）。
+    drift_hits = [t for t in style_drift_terms(chapter) if t in prose]
+    if drift_hits:
+        blocking.append({"check": "modern_drift",
+                         "detail": f"语体漂移现代词（全卷禁用）: {drift_hits}",
+                         "samples": drift_hits[:3],
+                         "waivable": True})
     # 5. Beat coverage heuristic: each beat's core action phrase must be echoed
     #    somewhere in the prose. CJK is not space-delimited, so we segment the
     #    beat action into 2-char shingles and require a coverage ratio

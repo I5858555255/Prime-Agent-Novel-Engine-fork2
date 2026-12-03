@@ -21,7 +21,7 @@ Design constraints:
 """
 from __future__ import annotations
 
-from .accept_check import perception_forbidden_terms, stage_forbidden_terms
+from .accept_check import MODERN_DRIFT_TERMS, perception_forbidden_terms, stage_forbidden_terms, style_drift_terms
 from .contracts import dumps_compact
 
 # Neutral substitutes for the draft perception fields (action/outcome/title/
@@ -91,22 +91,35 @@ def _dedup(terms) -> list[str]:
 def draft_guard(chapter: int, subject: str | None = None) -> str:
     """Build the generation-time forbidden-terms block for `chapter`.
 
-    Returns '' when nothing is forbidden (nothing to add to the prompt).
+    Two sections:
+    1) R4 语体漂移（MODERN_DRIFT_TERMS，章无关，全卷生效）：现代分析/系统论
+       词表提示，与认知边界同段落生成、独立于 stage 词表。
+    2) 认知边界（stage_forbidden_terms，按章阶段）：本章未解锁概念词。
+    认知边界为空时语体段落仍提示（语体漂移全卷硬约束）；两者皆空才返回 ''。
     `subject` feeds character-restricted concepts (term released only if its
     applying character appears in the beat text); None = wildcard concepts.
     """
+    parts = []
+    drift = _dedup(style_drift_terms(chapter, subject=subject))
+    if drift:
+        parts.append(
+            "\n\n【语体纪律硬约束（全卷生成必须遵守，R4 叙事纪律）】"
+            "古风村落叙事不得出现现代分析/系统论措辞，须用角色可感知的中性观察语言"
+            "（如：门窗封死、按自己的节奏呼吸、眼睛跟着光影走）代替；"
+            f"本章禁止正向出现以下现代词：{dumps_compact(drift)}。"
+        )
     terms = _dedup(stage_forbidden_terms(chapter, subject=subject))
-    if not terms:
-        return ""
-    return (
-        "\n\n【认知边界硬约束（本章生成必须遵守）】"
-        f"本章（第{chapter}章）尚未解锁以下概念词，标题与 beat 的 action/outcome"
-        "（感知层）字段中不得正向出现；需要表达同一含义时，只能用中性观察语言"
-        "（如：异样的气味、模糊的感觉、村民的传闻、物证），不得点明机制或名称："
-        f"{dumps_compact(terms)}。"
-        "beat 的 cause（因果依据）允许保留作者层机制词，须加'据设定'前缀标明非角色已知。"
-        "负向指令（如'不命名X'）本身合法，但正文不得因此正向写出X。"
-    )
+    if terms:
+        parts.append(
+            "\n【认知边界硬约束（本章生成必须遵守）】"
+            f"本章（第{chapter}章）尚未解锁以下概念词，标题与 beat 的 action/outcome"
+            "（感知层）字段中不得正向出现；需要表达同一含义时，只能用中性观察语言"
+            "（如：异样的气味、模糊的感觉、村民的传闻、物证），不得点明机制或名称："
+            f"{dumps_compact(terms)}。"
+            "beat 的 cause（因果依据）允许保留作者层机制词，须加'据设定'前缀标明非角色已知。"
+            "负向指令（如'不命名X'）本身合法，但正文不得因此正向写出X。"
+        )
+    return "".join(parts)
 
 
 def guard_subjects(candidate: dict | None) -> list[str]:
