@@ -252,9 +252,11 @@ def assign_state_preconditions(chapter, state):
         return chapter
     for change in changes:
         if isinstance(change, dict) and nonempty(change.get("entity")) and nonempty(change.get("key")):
-            change["before"] = state.get((change["entity"], change["key"]))
+            # R1 rule ledger: kind:"rule" rows commit into the RULE:<owner> fact
+            # namespace; their predecessor value lives there, not under entity.
+            key = (f"RULE:{change['owner']}", change["key"]) if change.get("kind") == "rule" else (change["entity"], change["key"])
+            change["before"] = state.get(key)
     return chapter
-
 
 def normalize_event_tags(chapter, plan):
     """Ensure every required plan event is tagged on at least one beat's event_ids.
@@ -427,7 +429,11 @@ def validate_chapter(chapter, plan, state, previous_day, known_cast=()):
             if not isinstance(change, dict) or not all(nonempty(change.get(k)) for k in ("entity", "key", "after", "evidence_beat")) or "before" not in change:
                 errors.append("状态变化字段不完整")
                 continue
-            key = (change["entity"], change["key"])
+            is_rule = change.get("kind") == "rule"
+            if is_rule and (not all(nonempty(change.get(k)) for k in ("owner", "commitment")) or type(change.get("effective_from")) is not int or change["effective_from"] < 1):
+                errors.append("规则行（kind:rule）须含 owner/commitment 与 effective_from（生效章整数）")
+                continue
+            key = (f"RULE:{change['owner']}", change["key"]) if is_rule else (change["entity"], change["key"])
             if key in touched:
                 errors.append("同一状态键一章只能提交一次最终变化")
             touched.add(key)

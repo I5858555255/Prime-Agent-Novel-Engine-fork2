@@ -260,7 +260,31 @@ class Store:
                 related.append({"chapter": number, "ending": value["ending"],
                                 "events": [beat for scene in value["scenes"] for beat in scene["beats"]]})
         return {"recent_chapters": recent_chapters, "facts": facts, "foreshadow_activity_30": activity,
-                "character_registry": registry, "cast": context_cast, "introductions": introductions, "related_history": related}
+                "character_registry": registry, "cast": context_cast, "introductions": introductions,
+                "related_history": related, "active_rules": self.active_rules()}
+
+    def active_rules(self, chapter=None):
+        """R1 rule ledger: the latest committed rule row per owner (RULE:<owner>
+        fact namespace) whose effective_from <= chapter, with since_chapter.
+        A later committed row for the same owner supersedes earlier ones.
+        With no chapter, surface rules for the next chapter (head + 1)."""
+        if chapter is None:
+            chapter = self.head() + 1
+        latest = {}
+        for entity, key, raw, since in self.db.execute(
+                "SELECT entity,key,value,chapter FROM facts WHERE entity LIKE 'RULE:%' ORDER BY entity,chapter"):
+            value = json.loads(raw)
+            if not (type(value.get("effective_from")) is int and value["effective_from"] <= chapter):
+                continue
+            previous = latest.get(entity)
+            if previous is None or since >= previous["since_chapter"]:
+                record = {field: value[field] for field in ("owner", "commitment", "exception", "effective_from")
+                          if field in value}
+                record["key"] = key
+                record["since_chapter"] = since
+                record["owner"] = value.get("owner") or entity.split(":", 1)[1]
+                latest[entity] = record
+        return [rules for _, rules in sorted(latest.items())]
 
     def commit(self, payload, review):
         chapter = payload["chapter"]
@@ -290,18 +314,28 @@ class Store:
                 self.db.execute("INSERT INTO chapters VALUES(?,?,?,?,?,?)",
                                 (chapter, dumps(payload), hashed, parent, dumps(review), payload["story_day"]))
             for change in payload["state_changes"]:
-                current = self.db.execute("SELECT value FROM facts WHERE entity=? AND key=?",
-                                          (change["entity"], change["key"])).fetchone()
-                before = json.loads(current[0]) if current else None
-                if before != change["before"]:
-                    raise ValueError("state changed before commit")
-                self.db.execute("INSERT OR REPLACE INTO facts VALUES(?,?,?,?)",
-                                (change["entity"], change["key"], dumps(change["after"]), chapter))
+                self._write_fact_row(change, chapter)
             for node_id in payload.get("plan", {}).get("milestone_ids", []):
                 self.db.execute("INSERT OR REPLACE INTO facts VALUES(?,?,?,?)",
                                  ("milestones", node_id, dumps(f"completed chapter {chapter}"), chapter))
             self._index_chapter(chapter, payload)
-        return hashed
+
+    def _write_fact_row(self, change, chapter):
+        """Write one state_change into facts. R1: kind:"rule" rows commit into
+        the RULE:<owner> namespace as an owner/commitment/exception/
+        effective_from record, so active_rules() can read them back and they
+        never surface through state() as ordinary entity facts."""
+        is_rule = change.get("kind") == "rule"
+        entity = f"RULE:{change['owner']}" if is_rule else change["entity"]
+        current = self.db.execute("SELECT value FROM facts WHERE entity=? AND key=?",
+                                  (entity, change["key"])).fetchone()
+        before = json.loads(current[0]) if current else None
+        if before != change["before"]:
+            raise ValueError("state changed before commit")
+        record = ({field: change[field] for field in ("owner", "commitment", "exception", "effective_from") if field in change}
+                  if is_rule else change["after"])
+        self.db.execute("INSERT OR REPLACE INTO facts VALUES(?,?,?,?)",
+                        (entity, change["key"], dumps(record), chapter))
 
     def plan(self, start):
         row = self.db.execute("SELECT payload FROM plans WHERE start=?", (start,)).fetchone()
@@ -404,8 +438,7 @@ class Store:
             for number, raw in self.db.execute("SELECT number,payload FROM chapters ORDER BY number"):
                 payload = json.loads(raw)
                 for change in payload["state_changes"]:
-                    self.db.execute("INSERT OR REPLACE INTO facts VALUES(?,?,?,?)",
-                                    (change["entity"], change["key"], dumps(change["after"]), number))
+                    self._write_fact_row(change, number)
                 for node in payload["plan"].get("milestone_ids", []):
                     self.db.execute("INSERT OR REPLACE INTO facts VALUES(?,?,?,?)",
                                      ("milestones", node, dumps(f"completed chapter {number}"), number))
