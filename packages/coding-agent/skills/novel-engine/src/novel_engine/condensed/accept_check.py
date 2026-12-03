@@ -87,9 +87,13 @@ def stage_forbidden_terms(chapter: int, subject: str | None = None) -> list[str]
 MODERN_DRIFT_TERMS = [
     "物理封闭", "自我节奏控制", "视觉对光影变化敏感",
     "系统", "变量", "频率", "数据", "建模", "阈值", "数据化",
-    "条件反射", "神经反射", "精准", "曲线", "参数", "量化",
+    "条件反射", "神经反射", "曲线", "参数", "量化",
     "逻辑化", "规律化", "抽象出", "总结出",
 ]
+# "精准" 不入本表（2026-12-04 v3 收官取证）：v3 扩写 11 章命中"精准"全为
+# "精准地踏在石阶上/避开落叶"型动作精确性普通形容词，非 ch9 目标"系统/变量/
+# 物理封闭"型现代分析语——词表误报。数据科学短语"精准反馈"由 STAGE1_FORBIDDEN
+# 既有覆盖（accept_check.py L41），语体层不重复。
 
 
 def style_drift_terms(chapter: int, subject: str | None = None) -> list[str]:
