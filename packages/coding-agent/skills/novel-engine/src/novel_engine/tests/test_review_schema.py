@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
-"""R1 审查项 rules：REVIEW_CHECKS 8→9-tuple + validate_review exact-set。
+"""R1/R4 审查项 schema：REVIEW_CHECKS 扩至 10-tuple（rules + narrative_discipline）。
 
-- REVIEW_CHECKS 加 "rules"（据 Task 1 的 continuity.active_rules 判"本章动作
-  是否违反活跃规则"）；validate_review 的 exact-set 逻辑自动生效：缺该 key
-  的 checks 被拒、全 key 通过。
+- REVIEW_CHECKS 含 "rules"（Task 2）与 "narrative_discipline"（Task 3）；
+  validate_review 的 exact-set 逻辑自动生效：缺 key 的 checks 被拒、全 key 通过。
 - 全通过 review 走 candidate+plan 分支，须带 event_evidence + milestone_evidence
-  （无里程碑 → 空数组）。本文件给出可复用的完整通过 review fixture，
-  T3（narrative_discipline，10-tuple）在同一文件追加其缺 key 测试。
+  （无里程碑 → 空数组）。本文件给出可复用的完整通过 review fixture。
 零 LLM；纯 contracts。
 """
 import tempfile
@@ -84,8 +82,16 @@ def _valid_candidate(tmp_path):
 def test_review_missing_rules_key_rejected(tmp_path):
     assert "rules" in REVIEW_CHECKS
     candidate = _valid_candidate(tmp_path)
-    with pytest.raises(ValueError, match="all eight|ten contracts"):
+    with pytest.raises(ValueError, match="all ten contracts"):
         validate_review(make_review(minus=("rules",)), "input", candidate, plan(1))
+
+
+def test_review_missing_narrative_discipline_key_rejected(tmp_path):
+    """R4：REVIEW_CHECKS 10-tuple 含 "narrative_discipline"（叙述者跳未来 / POV 越界内心）。"""
+    assert "narrative_discipline" in REVIEW_CHECKS
+    candidate = _valid_candidate(tmp_path)
+    with pytest.raises(ValueError, match="all ten contracts"):
+        validate_review(make_review(minus=("narrative_discipline",)), "input", candidate, plan(1))
 
 
 def test_review_with_rules_passes_schema(tmp_path):

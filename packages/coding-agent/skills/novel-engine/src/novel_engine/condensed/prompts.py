@@ -96,6 +96,8 @@ DRAFT = """请生成本章完整叙事简写。必要事件必须体现在实际
 expansion_guidance点名引爆）；非高潮章payoff可选，但压抑来源须标release_of为后续兑现埋线。不得让负面情节悬置超过1个场景。
 爽点band下限（确定性门兜底，设计时遵守）：非高潮章每章至少1个payoff beat；婴儿带（第1–30章）强度取2–3（下限2）、type∈解压抑/温情类；第31–90章强度≥2。
 时间锚渲染：场景时间推进必须在beat outcome写落story_day锚点措辞（如"入夜后第N天"），不得让时间凭空跳。
+叙事纪律（narrative_discipline）：叙述者不得跳未来做总结或替角色下"日后/以后"的决定（如"他日后不再传授"）；
+POV 不得越界写非视角人物的内心——他人的困惑、疑虑、判断只能用动作、停顿、表情、反复动作等外化表现（如周婆婆反复把脉、欲言又止）。
 
 完整任务、设定与上下文：
 {context}
@@ -114,6 +116,9 @@ story_day是章末日，不是章节号；场景start_day/end_day由程序根据
 rules项：对照设定及前章事实中的continuity.active_rules（当前生效的kind:rule规则台账），逐条判断本章动作是否违反规则；
 规则允许exception的情形（如"喂药时短暂开启"）不算违反；违反活跃规则或规则被静默推翻须判rules=false并给issue。
 无活跃规则时rules=true（无规则可违反即合规）。
+narrative_discipline项：叙述者不得跳未来总结或替角色下"日后/以后"的决定（ch9 型"他决定日后不传授"）；
+POV 不得越界写非视角人物的内心独白——如周婆婆的困惑/疑虑须用动作、停顿、反复把脉等外化表现，不得写成周婆婆的内心分析。
+跳未来或 POV 越界内心须判 narrative_discipline=false 并给 issue。
 扩写充分性指外部扩写者无需重新设计关键情节；常规语言表达与非关键描写可以由扩写者完成。
 不能因为短句或没有文学修饰判失败；不能把作者已知的未来设定误判为角色已知。
 能力、许可与必须发生的任务不同：未展示能力不等于失去能力。三岁幼儿害怕时拉衣角、屏息并非婴儿退化，不能要求每章主动发言来证明成长。
@@ -121,7 +126,7 @@ canon只判实际事实冲突，coverage只核对明确要求发生的事件。�
 角色的谎话、传闻、迷信和比喻不等于世界客观事实。村民或陈老根说“邪气”不等于陆烬已修炼；R07允许此类民间说法。不得编造“村民唯物主义”等资料不存在的禁令。
 只返回JSON：{{"input_hash":"{input_hash}","checks":{{"canon":布尔,"causality":布尔,
 "knowledge":布尔,"continuity":布尔,"coverage":布尔,"foreshadow":布尔,
-"expandability":布尔,"boundaries":布尔,"rules":布尔}},"issues":[{{"check":"上述检查项之一",
+"expandability":布尔,"boundaries":布尔,"rules":布尔,"narrative_discipline":布尔}},"issues":[{{"check":"上述检查项之一",
 "location":"具体章节/场景/事件","evidence":"原句和违反的依据",
 "repair":"最小修复要求"}}],
 "event_evidence":[{{"event_id":"每一个规划事件编号","covered":布尔,

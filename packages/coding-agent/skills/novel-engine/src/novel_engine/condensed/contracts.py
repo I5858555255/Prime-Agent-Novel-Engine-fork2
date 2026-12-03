@@ -457,7 +457,7 @@ def validate_chapter(chapter, plan, state, previous_day, known_cast=()):
     return errors
 
 
-REVIEW_CHECKS = ("canon", "causality", "knowledge", "continuity", "coverage", "foreshadow", "expandability", "boundaries", "rules")
+REVIEW_CHECKS = ("canon", "causality", "knowledge", "continuity", "coverage", "foreshadow", "expandability", "boundaries", "rules", "narrative_discipline")
 
 
 def validate_review(review, input_hash, candidate=None, plan=None):
@@ -465,7 +465,7 @@ def validate_review(review, input_hash, candidate=None, plan=None):
         raise ValueError("review is not bound to the submitted input")
     checks = review.get("checks")
     if not isinstance(checks, dict) or set(checks) != set(REVIEW_CHECKS) or not all(type(v) is bool for v in checks.values()):
-        raise ValueError("review must explicitly check all eight contracts")
+        raise ValueError("review must explicitly check all ten contracts")
     issues = review.get("issues")
     if not isinstance(issues, list):
         raise ValueError("review issues must be a list")
