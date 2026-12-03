@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """伏笔权威注册表（config/foreshadow/registry.json）的 hermetic 测试。
 
-- 注册表完整：9 条伏笔均含 fid（稳定语义ID）+ legacy id（F编号）+ anchors；
+- 注册表完整：12 条伏笔均含 fid（稳定语义ID）+ legacy id（F编号）+ anchors
+  （9 条长线 F001–F009 + R2 短弧线索 F10–F12：f_hat_visitor/f_warrior_backstory/f_palm_scar）；
 - 双向解析：audit 的 _load_foreshadow_anchors() 视图同时含 F00X 与 fid，
   且指向同一实体的同一组锚点（防编号错位，外部评审 6.1 缺口）；
 - 锚点校验：boundary_note 用 fid 或 legacy F 编号均能校验命中/未命中；
@@ -32,14 +33,13 @@ def _load_registry() -> list[dict]:
     return [fs for fs in data.get("foreshadows", []) if isinstance(fs, dict)]
 
 
-def test_registry_has_9_entries_with_fid_and_anchors():
+def test_registry_has_12_entries_with_fid_and_anchors():
     reg = _load_registry()
-    assert len(reg) == 9
+    assert len(reg) == 12
     for fs in reg:
         assert fs.get("fid"), f"{fs['id']} missing fid"
         assert fs.get("id", "").startswith("F")
         assert isinstance(fs.get("anchors"), list) and len(fs["anchors"]) >= 3
-
 
 def test_fid_legacy_bidirectional_resolution():
     """F005 与 f005_fog_core 解析到同一实体同一组锚点。"""
@@ -61,6 +61,28 @@ def test_anchor_check_with_fid_reference():
     joined2 = "陆烬与村民商议冬季粮食储备"
     reason = _check_f_anchor(note, joined2, anchors_view)
     assert reason is not None and "f005_fog_core" in reason
+
+
+def test_registry_has_three_short_arc_fids():
+    """R2 短弧线索（T7）：3 条新 fid 已入表，沿用既有 schema。"""
+    reg = _load_registry()
+    ids = {fs["fid"] for fs in reg}
+    assert {"f_hat_visitor", "f_warrior_backstory", "f_palm_scar"} <= ids
+    by_fid = {fs["fid"]: fs for fs in reg}
+    # 短弧线索 plant 落在 ch1–4，回响窗在卷一（<=50）内
+    for fid, plant_max in (("f_hat_visitor", 3), ("f_warrior_backstory", 3), ("f_palm_scar", 4)):
+        fs = by_fid[fid]
+        assert fs["plant_chapter"] <= plant_max
+        assert fs["resolve_chapter"] <= 60
+
+
+def test_short_arc_echo_window_inside_50():
+    """三条短弧线索的 clue_plan 至少一项 chapter<=50（前10章须回响的那条强制）。"""
+    reg = {fs["fid"]: fs for fs in _load_registry()}
+    for fid in ("f_hat_visitor", "f_warrior_backstory", "f_palm_scar"):
+        points = [c["chapter"] for c in reg[fid]["clue_plan"]]
+        assert points, f"{fid} clue_plan 为空"
+        assert min(points) <= 50, f"{fid} 无卷一窗口内回响点"
 
 
 def test_anchor_check_with_legacy_f_reference():

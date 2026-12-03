@@ -292,6 +292,88 @@
         "特殊",
         "察觉"
       ]
+    },
+    {
+      "id": "F10",
+      "plant_chapter": 3,
+      "plant_context": "ch3 陈老根对迷雾边缘的陌生斗笠人反应异常：以木牌记名、不让陆烬靠近，暗示有人在外部观察弃婴",
+      "clue_plan": [
+        {
+          "chapter": 7,
+          "intensity": "隐晦提示",
+          "method": "陈老根木牌记名斗笠人；村中传有陌生人打听迷雾边的婴儿"
+        }
+      ],
+      "resolve_chapter": 50,
+      "resolve_method": "卷一窗口内完成'被观察'暗示的短弧回响（ch5–10 内至少一次隐晦提示）；长线身份留待后续卷",
+      "importance": 0.7,
+      "status": "planned",
+      "linked_node": "N001",
+      "fid": "f_hat_visitor",
+      "anchors": [
+        "斗笠",
+        "陌生人",
+        "嗅探空气",
+        "心跳"
+      ]
+    },
+    {
+      "id": "F11",
+      "plant_chapter": 1,
+      "plant_context": "ch1–3 前置武者痕迹（劈柴发力过稳/下盘沉稳/干草叉评估地形/掌心茧形，≥2 处），暗示陈老根废弃武者身份",
+      "clue_plan": [
+        {
+          "chapter": 4,
+          "intensity": "明显异样",
+          "method": "武馆废墟的旧刻痕与陈老根的习惯动作相映"
+        },
+        {
+          "chapter": 7,
+          "intensity": "接近揭露前兆",
+          "method": "揭示陈老根废武者身份（仅痕迹层，不揭真实来历）"
+        }
+      ],
+      "resolve_chapter": 60,
+      "resolve_method": "第60章陈老根展露深藏武艺（信息边界：真实来历不在第一阶段揭穿，author_intent V01）",
+      "importance": 0.85,
+      "status": "planned",
+      "linked_node": "N012",
+      "fid": "f_warrior_backstory",
+      "anchors": [
+        "武馆",
+        "刻痕",
+        "折臂",
+        "茧"
+      ]
+    },
+    {
+      "id": "F12",
+      "plant_chapter": 4,
+      "plant_context": "ch4 周婆婆首诊陆烬掌心旧痕（青色淤痕），判断先天根基亏，改口'养着看'",
+      "clue_plan": [
+        {
+          "chapter": 9,
+          "intensity": "明显异样",
+          "method": "周婆婆再诊把脉触到旧痕，停顿反复把脉（POV 外化，不写内心）"
+        },
+        {
+          "chapter": 10,
+          "intensity": "接近揭露前兆",
+          "method": "旧痕与淤血→根基亏的诊断接上，印证先天不足"
+        }
+      ],
+      "resolve_chapter": 50,
+      "resolve_method": "卷一窗口内旧痕诊断线收束（ch9–10 回响）；'先天不足'的根源留待后续卷",
+      "importance": 0.8,
+      "status": "planned",
+      "linked_node": "N003",
+      "fid": "f_palm_scar",
+      "anchors": [
+        "掌心",
+        "旧痕",
+        "青色",
+        "淤血"
+      ]
     }
   ],
   "_comment": "伏笔权威注册表（单一维护源）。fid=稳定语义ID（引用点优先使用），id=legacy F编号（兼容旧引用，双向可解析）；anchors 用于中纲 boundary_note 锚点校验；plant/resolve 与 ending_bible.md 同步维护。foreshadow_anchors.json 已并入本文件并废弃。"
