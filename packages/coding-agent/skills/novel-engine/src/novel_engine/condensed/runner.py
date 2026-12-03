@@ -62,6 +62,38 @@ def load_canon(source):
     canon["hash"] = digest(canon)
     return canon
 
+def restore_draft_state(saved, contract_hash, base_round_limit):
+    """T5 契约变更清毒化草稿决策（纯函数，无 LLM/Store，可直接断言）。
+
+    根除 v2 手工 resume driver 的 whack-a-mole：
+    - saved 为 None（首次生成）→ 全新态，reset=False（无历史预算可退）；
+    - 同合约（saved.contract_hash == contract_hash）→ 原样回放：
+      candidate/issues/history/awaiting_review/round_limit/format_repairs/
+      previous_review 全部取自 saved；reset=False（不退款，防过清浪费 LLM）；
+    - 契约变更（restored_contract_same=False）→ 毒化草稿不回放：
+      candidate/issues/history 清空、round_limit 重置为 base、format_repairs 归零、
+      awaiting_review/previous_review 归 None；reset=True（接线调
+      store.reset_operation_budget 退款该 op 已耗 LLM 预算）。
+    返回 dict：candidate/issues/history/awaiting_review/round_limit/
+    format_repairs/previous_review/restored_contract_same/reset。
+    """
+    base = base_round_limit
+    if saved is None:
+        return {"candidate": None, "issues": [], "history": [],
+                "awaiting_review": False, "round_limit": base, "format_repairs": 0,
+                "previous_review": None, "restored_contract_same": False, "reset": False}
+    if saved.get("contract_hash") == contract_hash:
+        return {"candidate": saved.get("candidate"), "issues": saved.get("issues", []),
+                "history": saved.get("history", []),
+                "awaiting_review": saved.get("awaiting_review", False),
+                "round_limit": saved.get("round_limit", base),
+                "format_repairs": saved.get("format_repairs", 0),
+                "previous_review": saved.get("previous_review"),
+                "restored_contract_same": True, "reset": False}
+    return {"candidate": None, "issues": [], "history": [],
+            "awaiting_review": False, "round_limit": base, "format_repairs": 0,
+            "previous_review": None, "restored_contract_same": False, "reset": True}
+
 
 class CondensedPipeline:
     def __init__(self, source, output, config=None, generation=None, review=None, refresh_uncommitted_canon=False):
@@ -269,19 +301,24 @@ class CondensedPipeline:
         previous_review = None
         contract_hash = digest({"contract": contract, "kind": kind, "system": SYSTEM, "review": REVIEW, "repair": REPAIR,
                                 "contract_revision": 2, "draft_guard": self._op_draft_guard(name)})
-        round_limit = self.settings.repair_rounds + 1
+        base_round_limit = self.settings.repair_rounds + 1
         draft_path = self.root / "drafts" / f"{name}.json"
-        if draft_path.exists():
-            saved = json.loads(draft_path.read_text(encoding="utf-8"))
-            candidate, issues, history = saved.get("candidate"), saved.get("issues", []), saved.get("history", [])
-            restored_contract_same = saved.get("contract_hash") == contract_hash
-            awaiting_review = saved.get("awaiting_review", False)
-            if saved.get("contract_hash") != contract_hash:
-                round_limit += len(history)
-            else:
-                round_limit = saved.get("round_limit", round_limit)
-                format_repairs = saved.get("format_repairs", 0)
-            previous_review = saved.get("previous_review")
+        saved = json.loads(draft_path.read_text(encoding="utf-8")) if draft_path.exists() else None
+        state = restore_draft_state(saved, contract_hash, base_round_limit)
+        candidate, issues, history = state["candidate"], state["issues"], state["history"]
+        restored_contract_same = state["restored_contract_same"]
+        awaiting_review = state["awaiting_review"]
+        round_limit = state["round_limit"]
+        format_repairs = state["format_repairs"]
+        previous_review = state["previous_review"]
+        if state["reset"]:
+            # T5：契约变更 → 毒化草稿不回放（旧 history 是旧契约产物），
+            # 退款该章已耗 LLM 预算，并在内存重读归零后的预算（防 stale 计数）。
+            logger.warning("contract change on %s: clearing poisoned draft (history=%d rounds) "
+                           "and refunding operation budget", name, len(saved.get("history", [])))
+            self.store.reset_operation_budget(name)
+            self.active.budget = DurableBudget(self.store, name, self.settings)
+            draft_path.unlink(missing_ok=True)
         # ② 陈旧毒化草稿自动失效：同合同、历史已耗尽轮次、且最后一轮无进展
         # （结构报错或评审打回）的草稿，若原样回放只会原地抛 QualityFailure。
         # 这里清空重生成，让骨架锁/校验器修复在"生成时"生效，而非事后回放。
@@ -346,7 +383,7 @@ class CondensedPipeline:
                 if not validate(candidate):
                     return candidate, {"method": "structural", "semantic_gate": "chapter_review",
                                        "pending_issues": issues, "input_hash": digest(candidate)}
-            if candidate is not None and history and saved.get("contract_hash") == contract_hash:
+            if candidate is not None and history and restored_contract_same:
                 last_review = history[-1].get("review")
                 hashed = digest({"context": context, "candidate": candidate})
                 if last_review and all(last_review.get("checks", {}).values()) and last_review.get("input_hash") == hashed and not validate(candidate) and validate_review(last_review, hashed, candidate, context.get("plan")):
