@@ -120,6 +120,14 @@ foreshadow 正向回响：对 clue_plan 排了 chapter<=50 回响点的线索（
 rules项：对照设定及前章事实中的continuity.active_rules（当前生效的kind:rule规则台账），逐条判断本章动作是否违反规则；
 规则允许exception的情形（如"喂药时短暂开启"）不算违反；违反活跃规则或规则被静默推翻须判rules=false并给issue。
 无活跃规则时rules=true（无规则可违反即合规）。
+触发阈值表（气味/迷雾/光影/草药苦味）只约束**异常环境刺激**引发的**被动生理反应**：
+如闻异味即哭闹须隔绝、迷雾低鸣伴心跳同步、骤然强光/影变引发凝视、药汁苦味引发抓握。
+对人物、物件、练功动作的**主动观看与持续注视不属"触发"**——陆烬看陈老根吐纳、盯门牌、
+望窗外雾色，都是普通观察，不得据阈值表判 continuity 违例；"光影仅触发凝视"指骤变光影只引起
+凝视而非哭闹，不是限制注视时长。
+review 协议（防 review_format 反复报错）：全部 checks=true 时 issues 必须为空数组；任一 check=false
+时 issues 须含对应 check 的 location/evidence/repair；严禁"checks 全过却仍列 issues"或"check=false
+却无对应 issue"——二者都会触发 review_format 打回，重读后一次改对。
 narrative_discipline项：叙述者不得跳未来总结或替角色下"日后/以后"的决定（ch9 型"他决定日后不传授"）；
 POV 不得越界写非视角人物的内心独白——如周婆婆的困惑/疑虑须用动作、停顿、反复把脉等外化表现，不得写成周婆婆的内心分析。
 跳未来或 POV 越界内心须判 narrative_discipline=false 并给 issue。
