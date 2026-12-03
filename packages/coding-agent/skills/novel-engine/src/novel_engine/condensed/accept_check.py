@@ -249,8 +249,9 @@ GATE_B_COMMON_WORDS = [
     # ch2/7/8 v3 扩写取证：普通名词/体感/器物词（jieba 误标 n，非卡外自创关键行为）；
     # 月龄 = R3 canon 锚点词（月龄基线合规正文，不得被门 B 拦）
     "群村", "石磨", "灰尘", "经验", "药农", "空虚", "水光", "幽光", "月龄", "衣袖", "力道",
+    # ch9/11 v3 扩写取证：普通名词（jieba 误标 n，器物/样态/感官类），非卡外自创关键行为
+    "碗沿", "模样", "气味",
 ]
-
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
 # setting_object_terms 76 = 225 entries, verbatim incl. duplicates). HC2:
