@@ -251,6 +251,8 @@ GATE_B_COMMON_WORDS = [
     "群村", "石磨", "灰尘", "经验", "药农", "空虚", "水光", "幽光", "月龄", "衣袖", "力道",
     # ch9/11 v3 扩写取证：普通名词（jieba 误标 n，器物/样态/感官类），非卡外自创关键行为
     "碗沿", "模样", "气味",
+    # ch20/22 v3 扩写取证：普通名词（jieba 误标 n，见闻/感官/状态类），非卡外自创关键行为
+    "见闻", "那串", "睡梦中",
 ]
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +

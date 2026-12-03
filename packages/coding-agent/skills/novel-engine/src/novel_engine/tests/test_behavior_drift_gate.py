@@ -95,7 +95,8 @@ def test_gate_b_constants_pinned():
               "散发出", "触感", "根部", "布包", "残篇", "笔画", "场景",
               "细节", "双手",
               "群村", "石磨", "灰尘", "经验", "药农", "空虚", "水光", "幽光", "月龄", "衣袖", "力道",
-              "碗沿", "模样", "气味"):
+              "碗沿", "模样", "气味",
+              "见闻", "那串", "睡梦中"):
         assert w in GATE_B_COMMON_WORDS, f"常用词族缺 {w}"
 
 def test_gate_b_positive_ch6_flashback_fires():
