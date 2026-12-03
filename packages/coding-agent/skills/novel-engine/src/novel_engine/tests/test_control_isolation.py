@@ -22,18 +22,21 @@ _SRC = Path(__file__).resolve().parents[1]
 
 # 提交 1 实施前固化的 sha256 基线（D:\AI\novel-condensed-3800-v2_freeze_baseline.json，
 # 12 条目；registry.json 不入表——提交 2 合法修改它）。
+# R3 cutover（2026-12-03，叙事一致性层根除 T6/T9）：旧根=pre-v3-canon
+# (6a8c2e81)，源树 bible/registry 已演进——4 条冻结前缀重固化到 v3 字节，
+# 其余 8 条文件 + satisfaction 4 标识符值不动；SEALED.md 记 cutover。
 _FROZEN_SHA256 = {
     "config/quality_config.json": "0ebd1692ce2532fd",
     "config/arc_constraints.json": "629cb946a09dd94f",
     "config/gold_set_20.json": "af70151ac8daf4cd",
     "config/condensed_milestones.json": "104d376aa6e67a96",
-    "config/planning/character_registry.json": "41e8c1b9bed93ec5",
-    "bible/author_intent.md": "e1029cb7b036e418",
-    "bible/character_bible.md": "b0c394043454f2ad",
+    "config/planning/character_registry.json": "5ee78997e7cf962d",
+    "bible/author_intent.md": "18127b69f7b593e7",
+    "bible/character_bible.md": "3aa7389b3c7daf36",
     "bible/decision_rules.md": "c8982a8bd1b8f29c",
     "bible/ending_bible.md": "3fbeff6325cca97f",
     "bible/style_bible.md": "26175cc0da0c2130",
-    "bible/world_bible.md": "6a44ff8b96490940",
+    "bible/world_bible.md": "d9fafa8fd02b73c1",
     "config/planning/plot_graph.json": "8c1fadd8a4fd51b4",
 }
 
@@ -58,10 +61,10 @@ def test_satisfaction_frozen_identifier_values():
 
 
 def test_load_canon_hash_prefix_stable():
-    """(c) load_canon 实算 canon_hash 前缀 = 6a8c2e81（6 份 bible + milestones）。
-    CONTEST-1 记录在案：硬约束原文 5 份 bible，实读 load_canon 哈希 6 份——
-    本测试钉死 6 份全量输入（严格超集，冻结 6 必冻结 5）。"""
+    """(c) load_canon 实算 canon_hash 前缀 = 7de87833（R3 cutover 后 v3 canon，
+    6 份 bible + milestones 全量输入）。旧基线 6a8c2e81 = pre-v3-canon，旧根
+    封存不可 resume；CONTEST-1 记录在案（6 份 = 严格超集）。"""
     from novel_engine.condensed.runner import load_canon
     canon = load_canon(_SRC)
-    assert canon["hash"].startswith("6a8c2e81"), (
-        f"canon hash 漂移：{canon['hash'][:16]}… ≠ 6a8c2e81…（对照判官基准失效）")
+    assert canon["hash"].startswith("7de87833"), (
+        f"canon hash 漂移：{canon['hash'][:16]}… ≠ 7de87833…（对照判官基准失效）")
