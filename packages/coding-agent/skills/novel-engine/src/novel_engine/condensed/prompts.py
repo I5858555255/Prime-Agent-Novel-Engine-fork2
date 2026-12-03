@@ -128,6 +128,9 @@ rules项：对照设定及前章事实中的continuity.active_rules（当前生�
 review 协议（防 review_format 反复报错）：全部 checks=true 时 issues 必须为空数组；任一 check=false
 时 issues 须含对应 check 的 location/evidence/repair；严禁"checks 全过却仍列 issues"或"check=false
 却无对应 issue"——二者都会触发 review_format 打回，重读后一次改对。
+R04/修炼动作禁令只约束**陆烬本人**的修炼样式动作与体感（模仿吐纳/气感/丹田）；**陈老根本人**
+练习或提及呼吸法、陆烬**旁观/被告知结果**（如"陆烬在旁看着陈老根练功"）是 V01 正例，
+不得判为违例——把陈老根自己的练功或陆烬被动观看写成"陆烬修炼动作"再打回属误用规则。
 narrative_discipline项：叙述者不得跳未来总结或替角色下"日后/以后"的决定（ch9 型"他决定日后不传授"）；
 POV 不得越界写非视角人物的内心独白——如周婆婆的困惑/疑虑须用动作、停顿、反复把脉等外化表现，不得写成周婆婆的内心分析。
 跳未来或 POV 越界内心须判 narrative_discipline=false 并给 issue。
