@@ -76,6 +76,12 @@ DRAFT = """请生成本章完整叙事简写。必要事件必须体现在实际
 "expansion_guidance":"扩写内容依据、详略、人物声线与不可变更事项"}}],
 "state_changes":[{{"entity":"人物名或F编号或world","key":"稳定具体的状态键",
 "before":已存前值或null,"after":"最终状态","evidence_beat":"事件链编号；多个依据用英文逗号分隔"}}],
+持续决定、禁令或承诺（如"里屋门闩只开向内""某区域不得夜间进入"）不得只写进beat文本，
+须以kind:"rule"记入state_changes：{{"entity":"规则主体名","key":"规则稳定键","kind":"rule",
+"owner":"规则责任人物","commitment":"承诺/禁令的具体内容","exception":"允许的例外情形，无则省略本字段",
+"effective_from":生效章号整数,"before":该责任人物同键规则的已存前值或null,
+"after":"同commitment内容","evidence_beat":"事件链编号"}}。
+同一责任人物后续新规则覆盖旧规则；既有规则在窗口内被违反时，须用普通state_changes记录违抗事实。
 "ending":"实际结束状态与后章交接"}}。
 需要2至6个场景。只给篇幅相对权重，不计算字数；程序分配expanded_han并保证全章预算。不要每章换状态键逃避状态衔接。
 不填写story_day、start_day、end_day或time，它们由程序计算。多年成长必须在gap_days体现，不把章节号当经过天数。
@@ -105,6 +111,9 @@ story_day是章末日，不是章节号；场景start_day/end_day由程序根据
 不得要求提前完成未到chapter_target的里程碑。未知雾气只需可观察的空间承接，不要求角色知道真实机制。
 审查证据只能引用已给出的规则；不得新增“所有临时配角必须预先登记”等资料中不适用的限制。
 检查跨章衔接、成长耗时、人物首次出现、状态前值，以及已埋伏笔不得丢失或过早回收。
+rules项：对照设定及前章事实中的continuity.active_rules（当前生效的kind:rule规则台账），逐条判断本章动作是否违反规则；
+规则允许exception的情形（如"喂药时短暂开启"）不算违反；违反活跃规则或规则被静默推翻须判rules=false并给issue。
+无活跃规则时rules=true（无规则可违反即合规）。
 扩写充分性指外部扩写者无需重新设计关键情节；常规语言表达与非关键描写可以由扩写者完成。
 不能因为短句或没有文学修饰判失败；不能把作者已知的未来设定误判为角色已知。
 能力、许可与必须发生的任务不同：未展示能力不等于失去能力。三岁幼儿害怕时拉衣角、屏息并非婴儿退化，不能要求每章主动发言来证明成长。
@@ -112,7 +121,7 @@ canon只判实际事实冲突，coverage只核对明确要求发生的事件。�
 角色的谎话、传闻、迷信和比喻不等于世界客观事实。村民或陈老根说“邪气”不等于陆烬已修炼；R07允许此类民间说法。不得编造“村民唯物主义”等资料不存在的禁令。
 只返回JSON：{{"input_hash":"{input_hash}","checks":{{"canon":布尔,"causality":布尔,
 "knowledge":布尔,"continuity":布尔,"coverage":布尔,"foreshadow":布尔,
-"expandability":布尔,"boundaries":布尔}},"issues":[{{"check":"上述检查项之一",
+"expandability":布尔,"boundaries":布尔,"rules":布尔}},"issues":[{{"check":"上述检查项之一",
 "location":"具体章节/场景/事件","evidence":"原句和违反的依据",
 "repair":"最小修复要求"}}],
 "event_evidence":[{{"event_id":"每一个规划事件编号","covered":布尔,

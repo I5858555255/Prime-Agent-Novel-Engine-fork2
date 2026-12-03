@@ -457,7 +457,7 @@ def validate_chapter(chapter, plan, state, previous_day, known_cast=()):
     return errors
 
 
-REVIEW_CHECKS = ("canon", "causality", "knowledge", "continuity", "coverage", "foreshadow", "expandability", "boundaries")
+REVIEW_CHECKS = ("canon", "causality", "knowledge", "continuity", "coverage", "foreshadow", "expandability", "boundaries", "rules")
 
 
 def validate_review(review, input_hash, candidate=None, plan=None):
