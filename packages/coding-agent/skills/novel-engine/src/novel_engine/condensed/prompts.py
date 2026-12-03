@@ -113,10 +113,12 @@ story_day是章末日，不是章节号；场景start_day/end_day由程序根据
 不得要求提前完成未到chapter_target的里程碑。未知雾气只需可观察的空间承接，不要求角色知道真实机制。
 审查证据只能引用已给出的规则；不得新增“所有临时配角必须预先登记”等资料中不适用的限制。
 检查跨章衔接、成长耗时、人物首次出现、状态前值，以及已埋伏笔不得丢失或过早回收。
-foreshadow 正向回响：对 clue_plan 排了 chapter<=50 回响点的线索（如 f_hat_visitor/f_warrior_backstory/f_palm_scar），
-本卷窗口内须实际发生回响——到窗口的 chapter 时本章或前章仍无任何回响痕迹（对应 F 编号的 state_changes 活动），
-则 foreshadow=false 并给 issue（指明 fid 与缺失的回响点）；窗口未到的回响点不得提前判失败。
-长线伏笔（resolve_chapter>50 且无 ch<=50 回响点）仅保持负向：不丢失、不过早回收。
+foreshadow 正向回响（仅前瞻，不追罚）：对 context.foreshadow_echo_due 列出的本章到期回响点
+（clue_plan chapter==当前章，如 F004 第43章、短弧线索 F10/F11/F12），本章末须实际产生回响——
+本章 state_changes 以对应 F 编号为 entity 记一条回响（暗示/推进/回收其一），否则 foreshadow=false
+并给 issue（指明 fid 与到期回响点）；**已过的回响点（chapter<当前章）不得追罚**——前章已发生
+的回响不要求本章重复，窗口内漏响由中纲要务层追溯，review 只查本章到期点；长线伏笔
+（clue_plan 无 chapter<=50 到期点）仅保持负向：不丢失、不过早回收。
 rules项：对照设定及前章事实中的continuity.active_rules（当前生效的kind:rule规则台账），逐条判断本章动作是否违反规则；
 规则允许exception的情形（如"喂药时短暂开启"）不算违反；违反活跃规则或规则被静默推翻须判rules=false并给issue。
 无活跃规则时rules=true（无规则可违反即合规）。

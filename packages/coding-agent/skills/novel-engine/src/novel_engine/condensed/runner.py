@@ -175,7 +175,29 @@ class CondensedPipeline:
         cast = set(cast) | self.store.recent_cast()
         return {"canon": scope_canon(self.canon, chapter, through or chapter), "continuity": self.store.context(cast),
                 "production": {"chapters": self.settings.chapters,
-                               "expanded_total_han": self.settings.total_expanded_han}}
+                               "expanded_total_han": self.settings.total_expanded_han},
+                "foreshadow_echo_due": self._foreshadow_echo_due(chapter)}
+    def _foreshadow_echo_due(self, chapter):
+        """R2 正向回响（设计 §2 R2 "可被 context surface"）：surface 本卷（chapter<=50）
+        伏笔 registry.clue_plan 中**到期回响点**（clue_plan chapter==当前章），供 DRAFT 记回响
+        + REVIEW 正向查项。仅前瞻（due-now）：不追罚已过的回响点（前章已发生不回溯，
+        窗口漏响由中纲要务层追溯）。长线伏笔（clue_plan 无 chapter<=50 到期点）不 surface，
+        保持负向。零回归：registry 缺失/损坏 → []。"""
+        import json as _json
+        reg_path = self.source / "config" / "foreshadow" / "registry.json"
+        if not reg_path.exists():
+            return []
+        try:
+            reg = _json.loads(reg_path.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+        due = []
+        for fs in reg.get("foreshadows", []):
+            for cp in fs.get("clue_plan", []) or []:
+                if isinstance(cp, dict) and cp.get("chapter") == chapter:
+                    due.append({"fid": fs.get("fid"), "id": fs.get("id"),
+                                "method": cp.get("method"), "intensity": cp.get("intensity")})
+        return due
 
     def _draft_guard(self, chapter):
         """Generation-time forbidden-terms block for this chapter's draft/repair rounds.
