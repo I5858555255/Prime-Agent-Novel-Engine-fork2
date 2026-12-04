@@ -143,6 +143,7 @@ def _section_text(materials: str, heading: str) -> str:
     body = materials[idx + len(marker):]
     nxt = body.find("\n## ")
     return (body[:nxt] if nxt != -1 else body).strip()
+def _payoff_hint(card: dict) -> str:
     """Extract the chapter's designed payoff beats as a re-expand hint.
 
     A card carrying a payoff beat (L1) names it so the L3 re-expand can ignite

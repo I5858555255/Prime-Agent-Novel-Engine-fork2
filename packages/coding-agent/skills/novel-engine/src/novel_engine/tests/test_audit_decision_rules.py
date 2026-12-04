@@ -190,8 +190,9 @@ def test_pov_missing_field_returns_missing_entries():
 
 def test_reveal_floor_reads_registry_clue_plan():
     """OQ3 定稿口径：registry clue_plan 章≤10 档数（提交 2 F004 增档 ch9/ch10 后 = 3；
-    R2 短弧线索 F-hat/F-warrior/F-scar 入表后 3→8，揭示下限 ≥3 仍满足）。"""
-    assert audit.registry_clue_plan_count_below_10() == 8
+    R2 短弧线索 F-hat/F-warrior/F-scar 入表后 3→8；T6 兽群/红光 R9 线头 F13/F14
+    入表（clue_plan ch5/ch10/ch10）后 8→11，揭示下限 ≥3 仍满足）。"""
+    assert audit.registry_clue_plan_count_below_10() == 11
 
 
 def test_reveal_floor_check_suspends_batch_when_below_threshold():
