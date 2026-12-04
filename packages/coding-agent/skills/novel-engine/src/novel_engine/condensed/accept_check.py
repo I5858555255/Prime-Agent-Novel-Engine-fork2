@@ -278,6 +278,13 @@ GATE_B_COMMON_WORDS = [
     # 非卡外自创关键行为，非阳性夹具 情景/玉佩/古玉/拳脚，非 registry 专名）。
     "蓝光", "婴儿", "影子", "集市", "对方", "家仆", "睡姿", "背影",
     "传说", "叶子", "塞进", "失态",
+    # T7 扩写门 B 再熔断第 2 轮重挖（2026-12-05，简报 §4"重挖一次 ≤2 轮"之第 2 轮；
+    # 取证 D:/AI/gate_b_remine_v4_round2.json）：v4 重扩稿（ch23–26 新扩 + ch8/16/25/26
+    # 未消化重扩）gate-B 闪回从句命中且 T5/第 1 轮词表仍未覆盖的普通候选词。均为
+    # 卡外普通感观/器物/身体/称谓/武学词（非阳性夹具、非 registry 专名、非 R10 语体
+    # 4 族），jieba 误标 n 类，非卡外自创关键行为。
+    "内生", "力度", "喉结", "大地", "扎根", "断句", "机械", "村民",
+    "残页", "痕迹", "米汤", "膝盖", "院子", "黑亮",
 ]
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
