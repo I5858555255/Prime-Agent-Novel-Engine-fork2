@@ -30,6 +30,13 @@ NEW_GATE_B_WORDS = [
     "质感", "长老", "阴冷", "青色", "黑石",
 ]
 
+# T7 扩写门 B 再熔断开挖（2026-12-05，简报 §4"重挖一次"）：v4 全 50 章扩写稿
+# gate-B 命中且 T5 词表未覆盖的普通候选词（取证 D:/AI/gate_b_remine_v4.json）。
+REMINED_V4_GATE_B_WORDS = [
+    "蓝光", "婴儿", "影子", "集市", "对方", "家仆", "睡姿", "背影",
+    "传说", "叶子", "塞进", "失态",
+]
+
 MUST_NOT_BE_COMMON = {"陶罐", "粟米", "气色"}
 POSITIVE_FIXTURES = {"情景", "玉佩", "古玉", "拳脚"}
 
@@ -67,3 +74,13 @@ def test_modern_family_words_not_in_gate_b():
     for w in REQUIRED_MODERN_FAMILY:
         assert w not in GATE_B_COMMON_WORDS
         assert w not in GATE_B_STOP_WORDS
+
+
+def test_gate_b_common_words_carry_v4_remine_diff():
+    """T7 扩写门 B 再熔断（简报 §4"门 B 再熔断=T5 语料差集未覆盖，重挖一次"）：
+    v4 全 50 章扩写稿 gate-B 命中且 T5 词表未覆盖的 12 词全部入表。"""
+    for w in REMINED_V4_GATE_B_WORDS:
+        assert w in GATE_B_COMMON_WORDS, f"门 B 常用词族缺 v4 重挖词 {w}"
+    # 重挖词不得误伤阳性夹具（情景/玉佩/古玉/拳脚 须保持门 B 候选）。
+    union = set(GATE_B_COMMON_WORDS) | set(GATE_B_STOP_WORDS)
+    assert not (set(REMINED_V4_GATE_B_WORDS) & POSITIVE_FIXTURES)
