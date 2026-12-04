@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """伏笔权威注册表（config/foreshadow/registry.json）的 hermetic 测试。
 
-- 注册表完整：12 条伏笔均含 fid（稳定语义ID）+ legacy id（F编号）+ anchors
-  （9 条长线 F001–F009 + R2 短弧线索 F10–F12：f_hat_visitor/f_warrior_backstory/f_palm_scar）；
+- 注册表完整：14 条伏笔均含 fid（稳定语义ID）+ legacy id（F编号）+ anchors
+  （9 条长线 F001–F009 + R2 短弧线索 F10–F12 + R9 线头 F13–F14：兽群规律/红光异象）；
 - 双向解析：audit 的 _load_foreshadow_anchors() 视图同时含 F00X 与 fid，
   且指向同一实体的同一组锚点（防编号错位，外部评审 6.1 缺口）；
 - 锚点校验：boundary_note 用 fid 或 legacy F 编号均能校验命中/未命中；
@@ -33,9 +33,9 @@ def _load_registry() -> list[dict]:
     return [fs for fs in data.get("foreshadows", []) if isinstance(fs, dict)]
 
 
-def test_registry_has_12_entries_with_fid_and_anchors():
+def test_registry_has_14_entries_with_fid_and_anchors():
     reg = _load_registry()
-    assert len(reg) == 12
+    assert len(reg) == 14
     for fs in reg:
         assert fs.get("fid"), f"{fs['id']} missing fid"
         assert fs.get("id", "").startswith("F")

@@ -374,6 +374,61 @@
         "青色",
         "淤血"
       ]
+    },
+    {
+      "id": "F13",
+      "plant_chapter": 1,
+      "plant_context": "ch1 陈老根在迷雾边缘观察到兽群回避/绕行规律异常（兽群不再循旧路，似受迷雾内部异动驱避）",
+      "clue_plan": [
+        {
+          "chapter": 5,
+          "intensity": "隐晦提示",
+          "method": "陈老根记下兽群绕行规律，以木牌/笔记记档（陈老根记下规律）"
+        },
+        {
+          "chapter": 10,
+          "intensity": "明显异样",
+          "method": "兽群规律再次回响，陈老根对照前记印证（陈老根记下规律）"
+        }
+      ],
+      "resolve_chapter": 50,
+      "resolve_method": "卷一窗口内兽群回避规律线收束（ch5/ch10 回响）；兽群异动根源留待后续卷",
+      "importance": 0.75,
+      "status": "planned",
+      "linked_node": "N007",
+      "fid": "f_beast_group_pattern",
+      "anchors": [
+        "兽群",
+        "绕行",
+        "木牌",
+        "规律",
+        "赵四"
+      ]
+    },
+    {
+      "id": "F14",
+      "plant_chapter": 7,
+      "plant_context": "ch7 迷雾深处红光异象闪现，村民惊恐，陈老根记下红光方位与发生时刻",
+      "clue_plan": [
+        {
+          "chapter": 10,
+          "intensity": "明显异样",
+          "method": "红光异象再次回响，陈老根对照前记印证（陈老根记下规律）"
+        }
+      ],
+      "resolve_chapter": 50,
+      "resolve_method": "卷一窗口内红光异象线收束（ch10 回响）；红光根源（迷雾禁区）留待后续卷",
+      "importance": 0.75,
+      "status": "planned",
+      "linked_node": "N007",
+      "fid": "f_red_light_anomaly",
+      "anchors": [
+        "红光",
+        "迷雾深处",
+        "惊恐",
+        "重物落地",
+        "红光异象"
+      ]
     }
   ],
   "_comment": "伏笔权威注册表（单一维护源）。fid=稳定语义ID（引用点优先使用），id=legacy F编号（兼容旧引用，双向可解析）；anchors 用于中纲 boundary_note 锚点校验；plant/resolve 与 ending_bible.md 同步维护。foreshadow_anchors.json 已并入本文件并废弃。"
