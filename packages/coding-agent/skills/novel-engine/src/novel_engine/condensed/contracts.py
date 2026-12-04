@@ -161,6 +161,47 @@ def check_action_family_quota(plan, family_quota=None, per_10_chapter_max=None):
     return errors
 
 
+def check_plan_adjacent_replay(plan):
+    """C 方案 T4：PLAN 相邻章重演约束（确定性邻章检查）。
+
+    相邻两章（N 与 N+1）核心事件（events action/outcome）同场景命中 ≥2 =
+    blocking 级 error（进 validate_plan errors → 触发 plan 重生成）。"同场景命中"
+    判定：相邻章某事件 action+outcome 文本 vs 前章事件 action+outcome 文本，
+    SequenceMatcher ratio > 0.85（同既有跨章重复检查口径）即记 1 命中；
+    两章事件两两比对累计命中 ≥2 = 判定该相邻章对重演同一安置/命名/事件。
+
+    非相邻章同事件归既有「至少三章重复事件」检查管，本检查只看相邻对（N,N+1），
+    避免与跨章重复检查重叠造成双重 blocking。零回归：events 缺失/非 dict
+    的章 → 0 命中。
+    """
+    entries = plan.get("chapters", [])
+    if not isinstance(entries, list):
+        return []
+    errors = []
+    for i in range(len(entries) - 1):
+        prev, nxt = entries[i], entries[i + 1]
+        if not isinstance(prev, dict) or not isinstance(nxt, dict):
+            continue
+        if type(prev.get("chapter")) is not int or type(nxt.get("chapter")) is not int:
+            continue
+        if prev.get("chapter") + 1 != nxt.get("chapter"):
+            continue  # 只检相邻章对；跳章归覆盖检查管
+        prev_texts = [f"{e.get('action','')}\n{e.get('outcome','')}"
+                      for e in (prev.get("events", []) or []) if isinstance(e, dict)]
+        nxt_texts = [f"{e.get('action','')}\n{e.get('outcome','')}"
+                     for e in (nxt.get("events", []) or []) if isinstance(e, dict)]
+        hits = 0
+        for a in prev_texts:
+            for b in nxt_texts:
+                if SequenceMatcher(None, a, b).ratio() > 0.85:
+                    hits += 1
+        if hits >= 2:
+            errors.append(
+                f"第{prev.get('chapter')}章与第{nxt.get('chapter')}章相邻重演同一核心事件"
+                f"（同场景命中 {hits} ≥ 2，疑似重复安置/命名/事件），必须改为有进展的不同事件")
+    return errors
+
+
 def validate_plan(plan, start, end, config, milestones=(), family_quota=None):
     errors = []
     entries = plan.get("chapters")
@@ -206,6 +247,8 @@ def validate_plan(plan, start, end, config, milestones=(), family_quota=None):
         if matched >= 2:
             errors.append(f"从第{entry['chapter']}章起存在至少三章重复事件及结果，必须改为有进展的不同事件")
             break
+    # C 方案 T4：相邻章重演约束（确定性邻章检查，blocking 级——触发 plan 重生成）。
+    errors.extend(check_plan_adjacent_replay(plan))
     return errors
 
 
