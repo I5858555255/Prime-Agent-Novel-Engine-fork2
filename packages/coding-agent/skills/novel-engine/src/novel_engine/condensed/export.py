@@ -176,6 +176,116 @@ def _prior_context(store, number: int) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---------------------------------------------------------------------------
+# T3 (R7/R8/R9, 2026-12-05): EXPANSION materials 三注入——
+# 时间线摘要.md / canon锚点.md / 伏笔到期.md。全部确定性提取（无 LLM），
+# 数据缺失 → 段存在但内容为降级占位（零崩溃）。
+# ---------------------------------------------------------------------------
+
+_CANON_ANCHOR_KEYWORDS = ("月龄", "触发", "周婆婆", "武者")
+_FORESHADOW_ECHO_WINDOW_CAP = 10
+
+
+def _foreshadow_registry_path() -> Path:
+    """权威伏笔 registry（单一维护源）；测试以 monkeypatch 注入替身路径。"""
+    return Path(__file__).resolve().parent.parent / "config" / "foreshadow" / "registry.json"
+
+
+def _load_foreshadow_registry() -> list[dict]:
+    """registry.foreshadows 列表；缺失/损坏 → []（同 runner._foreshadow_echo_due 降级）。"""
+    p = _foreshadow_registry_path()
+    if not p.exists():
+        return []
+    try:
+        reg = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = reg.get("foreshadows", [])
+    return out if isinstance(out, list) else []
+
+
+def _timeline_digest(store, number: int) -> str:
+    """R7：前 3 章 story_day / ending / 核心事件 / 关键状态变化（近 N 章台账
+    确定性 surface；第 1 章或前章缺失 → 降级占位，不崩溃）。"""
+    prior = [n for n in (number - 3, number - 2, number - 1) if n >= 1]
+    lines: list[str] = []
+    any_prior = False
+    for n in prior:
+        record = store.chapter(n) if store is not None else None
+        if record is None:
+            continue
+        p = record["payload"]
+        any_prior = True
+        plan = p.get("plan", {}) if isinstance(p.get("plan"), dict) else {}
+        lines.append(f"- 第{n}章 story_day {p.get('story_day', n)}：目标「{plan.get('objective', '')}」→ 结束「{p.get('ending', '')}」")
+        events = plan.get("events", []) or []
+        if events:
+            core = "；".join(f"{ev.get('action','')}→{ev.get('outcome','')}" for ev in events[:3])
+            lines.append(f"  核心事件：{core}")
+        sc = p.get("state_changes", []) or []
+        if sc:
+            for ch in sc[:4]:
+                lines.append(f"  状态变化：{ch.get('entity')}.{ch.get('key')}：{ch.get('before') or '（无）'} → {ch.get('after')}")
+    if not any_prior:
+        return "（无：第1章或无前章已提交数据）\n"
+    return "\n".join(lines) + "\n"
+
+
+def _canon_anchors(canon: dict) -> str:
+    """R8：bible 可验收事实锚（月龄基线/触发阈值序/周婆婆连续性/武者痕迹前置）
+    确定性提取（同 _style_excerpt 机制：关键词定位整行；缺锚 → 空占位降级）。"""
+    corpus = "\n".join(canon.get(k, "") for k in ("world", "characters", "rules", "intent"))
+    hits: list[str] = []
+    for line in corpus.splitlines():
+        s = line.strip()
+        if len(s) < 6:
+            continue
+        if any(kw in s for kw in _CANON_ANCHOR_KEYWORDS):
+            hits.append("- " + s)
+    if not hits:
+        return "（无：canon 未含可验收事实锚段）\n"
+    return "\n".join(hits[:16]) + "\n"
+
+
+def _foreshadow_due(number: int) -> str:
+    """R9：本章到期回响义务（clue_plan chapter==n，同 runner._foreshadow_echo_due
+    逻辑）+ 回响窗内线头状态（T6 兽群/红光线头；registry 缺失 → 降级占位）。"""
+    foreshadows = _load_foreshadow_registry()
+    due_lines: list[str] = []
+    window_lines: list[str] = []
+    for fs in foreshadows:
+        if not isinstance(fs, dict):
+            continue
+        fid = fs.get("fid") or fs.get("id")
+        plan = fs.get("clue_plan", []) or []
+        chapters = [cp.get("chapter") for cp in plan if isinstance(cp, dict) and isinstance(cp.get("chapter"), int)]
+        lo = min(chapters) if chapters else None
+        hi = max(chapters) if chapters else fs.get("resolve_chapter")
+        for cp in plan:
+            if not isinstance(cp, dict):
+                continue
+            c = cp.get("chapter")
+            if c == number:
+                due_lines.append(f"- 本章到期：{fid}（{fs.get('id', '')}）— {cp.get('method', '')}（ch{c}，强度 {cp.get('intensity', '?')}）")
+        if lo is not None and lo <= number <= (hi or _FORESHADOW_ECHO_WINDOW_CAP):
+            status = fs.get("status", "planted")
+            in_window = [f"ch{cp.get('chapter')} {cp.get('method','')}".strip()
+                        for cp in plan if isinstance(cp, dict)
+                        and lo <= cp.get("chapter") <= (hi or _FORESHADOW_ECHO_WINDOW_CAP)]
+            window_lines.append(f"- 回响窗：{fid}（{fs.get('id', '')}）ch{lo}–ch{hi or _FORESHADOW_ECHO_WINDOW_CAP}，"
+                               f"状态 {status}；在窗回响点：{'；'.join(in_window) or '（无）'}；"
+                               f"本章义务：至少 1 次回响动作（陈老根记下规律类）")
+    if not due_lines and not window_lines:
+        return "（无：本章无到期回响义务；registry 缺失或无回响窗内线头）\n"
+    out = []
+    if due_lines:
+        out.append("到期回响义务：")
+        out.extend(due_lines)
+    if window_lines:
+        out.append("回响窗线头状态：")
+        out.extend(window_lines)
+    return "\n".join(out) + "\n"
+
 def export_chapter(store, number, canon, config):
     record = store.chapter(number)
     if record is None:
@@ -203,8 +313,16 @@ def export_chapter(store, number, canon, config):
         "事实变更清单模板.json": dumps({"chapter": number, "source_hash": record["hash"], "changes": [], "unresolved": []}),
         "count_han.py": (Path(__file__).parent / "resources" / "count_han.py").read_text(encoding="utf-8"),
     }
+    # T3 (R7/R8/R9)：三注入段——时间线摘要（前 3 章台账）/ canon锚点（bible 可验收段）/
+    # 伏笔到期（clue_plan 本章到期 + 回响窗线头）。段随 files 落盘并进 manifest 哈希；
+    # 数据缺失 → 各段内容为降级占位（不崩溃）。
+    files["时间线摘要.md"] = _timeline_digest(store, number)
+    files["canon锚点.md"] = _canon_anchors(canon)
+    files["伏笔到期.md"] = _foreshadow_due(number)
     materials = "\n\n".join(f"## {name}\n{files[name]}" for name in
-                                ("全书设定.md", "文风指南.md", "情节里程碑.json", context_file, "章节简写.md", "场景扩写卡.json")
+                                ("全书设定.md", "文风指南.md", "情节里程碑.json", context_file,
+                                 "章节简写.md", "场景扩写卡.json",
+                                 "时间线摘要.md", "canon锚点.md", "伏笔到期.md")
                                 if name)
     files["扩写提示词.md"] = EXPANSION.format(target=plan["expanded_han"], scene_quotas=scene_quotas(chapter), materials=materials)
     files["验收提示词.md"] = CHECK.format(materials=materials)
