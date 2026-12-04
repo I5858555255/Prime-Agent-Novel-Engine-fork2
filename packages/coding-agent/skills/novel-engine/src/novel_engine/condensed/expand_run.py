@@ -94,7 +94,55 @@ GATE_REPAIR_TEMPLATE = """你是本小说的正文修订者。以下正文因章
 """
 
 
-def _payoff_hint(card: dict) -> str:
+CON_REPAIR_TEMPLATE = """你是本小说的正文一致性修订者。以下正文经质检「一致性」维判分低于目标
+（时间线/动作空间/事件账本存在断裂），请做【一致性定向重扩】：
+1. 只修复评审指出的断裂位置及其直接牵连段，不做全章重写；
+2. 对照下方【跨章时间线摘要】与【canon 锚点】逐条核对 5 判据，凡与证据冲突的
+   时间词、人物位置、物品/伤势状态、事件重演（同一安置/命名/事件二次发生）、
+   无后果断头事件、诊断/规则原地重复或倒跳，一律改写为与证据一致；
+3. 修复时优先让重大事件保留后续后果（可在本章末尾补一个回响动作，不新增关键设定）。
+
+一致性 5 判据（修复目标）：
+- 时间线推进连续：story_day 不倒错，场景间无未声明的时间跳跃；
+- 动作空间连贯：人物位置、物品/伤势/环境状态在场景内不自相矛盾；
+- 事件不重演：已发生事件不得同场景重复安置/命名/执行；
+- 重大事件有后续后果：关键事件在后续有回响，不留无后果断头；
+- 诊断与规则递进：同一诊断/规则前后章递进，非原地重复或倒跳。
+
+【judge 指出的断裂（rationale 证据）】
+{con_evidence}
+
+【跨章时间线摘要】
+{timeline_digest}
+
+【canon 锚点（可验收段）】
+{canon_anchors}
+
+{forbidden_terms}
+【需一致性定向重扩的正文】
+{prose}
+"""
+def _consistency_evidence(verdict: dict) -> str:
+    """judge 一致性断裂证据（rationale + consistency_note），surface 进
+    CON_REPAIR 提示词。legacy verdict（无 一致性 面）→ 空串（零回归）。"""
+    if not isinstance(verdict, dict) or verdict.get("verdict_error"):
+        return ""
+    note = verdict.get("consistency_note") or {}
+    rationale = verdict.get("rationale") or ""
+    return f"score {note.get('score')}（floor {note.get('floor')}）；rationale: {rationale}" \
+        if note else (f"rationale: {rationale}" if rationale else "")
+
+
+def _section_text(materials: str, heading: str) -> str:
+    """Deterministic extraction of a '## {heading}' section from the EXPANSION
+    materials text (T3 注入段；缺失 → 空串，CON_REPAIR 占位降级不崩溃）。"""
+    marker = f"## {heading}"
+    idx = materials.find(marker)
+    if idx == -1:
+        return ""
+    body = materials[idx + len(marker):]
+    nxt = body.find("\n## ")
+    return (body[:nxt] if nxt != -1 else body).strip()
     """Extract the chapter's designed payoff beats as a re-expand hint.
 
     A card carrying a payoff beat (L1) names it so the L3 re-expand can ignite
@@ -494,6 +542,52 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
             verdict = judge_prose(final_prose, spec, judge_provider, trace_id,
                                   knob_set_hash_arg=knob_set_hash(spec))
             cur_scores = verdict
+        # R6/T2 (2026-12-05) 一致性定向重扩回路：judge 第 4 维「一致性」<
+        # CONSISTENCY_FLOOR → CON_REPAIR 定向重扩（引用 timeline_digest/canon_anchors
+        # 证据 + judge rationale 断裂位置）→ re-judge；≤ CONSISTENCY_RETRY_CAP 轮；
+        # 仍 < floor → 记 escalation 放行（不静默；该章仍走 verified，计入一致性
+        # 验收统计）。legacy verdict（无「一致性」键，v3 历史叶）→ 0 轮零回归。
+        con_retries = 0
+        if isinstance(verdict, dict) and verdict.get("verdict_error") is None \
+                and "一致性" in verdict:
+            while (con_retries < satisfaction.CONSISTENCY_RETRY_CAP
+                   and verdict.get("一致性", satisfaction.CONSISTENCY_FLOOR)
+                   < satisfaction.CONSISTENCY_FLOOR):
+                con_retries += 1
+                timeline_digest = _section_text(materials, "时间线摘要.md") or "（无时间线摘要数据）"
+                canon_anchors = _section_text(materials, "canon锚点.md") or "（无canon锚点数据）"
+                con_fix = CON_REPAIR_TEMPLATE.format(
+                    con_evidence=_consistency_evidence(verdict),
+                    timeline_digest=timeline_digest,
+                    canon_anchors=canon_anchors,
+                    forbidden_terms=_forbidden_terms_block(manifest.get("chapter", 0)),
+                    prose=final_prose)
+                con_out = _call_llm([{"role": "system",
+                                      "content": "你是小说正文一致性修订者。只输出修订后的完整正文，不加标签或说明。"},
+                                     {"role": "user", "content": con_fix}],
+                                    max_tokens=10000, temperature=0.5)
+                con_clean, _ = extract_prose(con_out)
+                if han_count(con_clean) < max(0.5 * han_count(final_prose), han_count(final_prose) - 800):
+                    print(f"[expand ch{manifest['chapter']}] consistency repair collapsed the "
+                          f"prose; keeping the previous draft, advancing round", flush=True)
+                    continue
+                final_prose = con_clean
+                verdict = judge_prose(final_prose, spec, judge_provider, trace_id,
+                                      knob_set_hash_arg=knob_set_hash(spec))
+            if verdict.get("一致性", satisfaction.CONSISTENCY_FLOOR) < satisfaction.CONSISTENCY_FLOOR:
+                # 2 轮仍 < floor → escalation 放行（防死循环；不静默——记入 summary，
+                # verdict 叶仍记录 一致性/consistency_note，T8 一致性验收据此统计）。
+                summary["consistency_escalation"] = {
+                    "dim": "一致性",
+                    "score": verdict.get("一致性"),
+                    "floor": satisfaction.CONSISTENCY_FLOOR,
+                    "retries": con_retries,
+                    "action": "escalate_pass",
+                }
+                print(f"[expand ch{manifest['chapter']}] consistency ESCALATION: "
+                      f"score {verdict.get('一致性')} < floor {satisfaction.CONSISTENCY_FLOOR} "
+                      f"after {con_retries} CON_REPAIR rounds; pass-through", flush=True)
+        summary["consistency_retries"] = con_retries
     final_report = check_prose(final_prose, card, manifest, spec=spec, verdict=verdict)
     summary["final_blocking"] = [b.get("check") for b in final_report["blocking"]]
     summary["quality_notes"] = final_report.get("quality_notes", [])
