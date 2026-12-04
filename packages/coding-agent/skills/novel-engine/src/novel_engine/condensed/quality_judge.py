@@ -5,6 +5,8 @@ a **bounded** verdict dict:
 
     {
       "爽点": int 0-5, "钩子": int 0-5, "压抑": int 0-5,
+      "一致性": int 0-5,   # R6/T1 (2026-12-05)：第 4 维，评审判定面，非旋钮
+      "consistency_note": None | {"dim": "一致性", "score": int, "floor": int},
       "rationale": str (truncated to whole sentence + "…" at
                       quality_config.json:rationale_max_chars),
       "judge_model": str,      # provider[2]
@@ -21,7 +23,8 @@ run-level and never appear as a verdict_error (spec item 4).
 it from the assembled text and passes it to `quality_store.record_verdict`.
 
 The critic is a JSON-schema producer (temperature 0), not the prose-writer
-polish model.
+polish model. 一致性 is a JUDGE FACE, not a knob: the spec JSON sent to the
+critic and the knob_set_hash both keep the 3-dim knob set (爽点/钩子/压抑).
 """
 from __future__ import annotations
 
@@ -30,26 +33,30 @@ import os
 import re
 
 import httpx
-
 from .volume_knobs import knob_set_hash, load_quality_config
+from .satisfaction import CONSISTENCY_FLOOR
 
 # OQ3 default: one rubric prompt, one version. The M2 per-dimension suite
 # (three prompt_vers) replaces this.
 PROMPT_VER = "v1"
 
-JUDGE_PROMPT = """你是网文爆款质量评审员。依据三个维度给分（0-5 整数，越高越好），只输出一个 JSON 对象，不加代码围栏、不加任何前后说明。
+JUDGE_PROMPT = """你是网文爆款质量评审员。依据四个维度给分（0-5 整数，越高越好），只输出一个 JSON 对象，不加代码围栏、不加任何前后说明。
 维度定义与打分口径（对照 spec 阈值）：
 - 爽点：读者爽感峰值（打脸/逆风翻盘/认可/资源/反转）的强度与前置密度；5=强爽点前置且反转到位，0=无爽点或反转悬置超 1 场景。
 - 钩子：章末悬念与"想知道下一章"的强度；5=章末有未解决危机/新悬念/即将兑现的承诺，0=章末抒情或"日子依旧平静"类弱钩子。
 - 压抑：负面情绪/危机/羞辱/刁难的累积深度（压抑是铺垫，需被爽点兑现才形成节奏）；5=压抑层厚实且服务后续爽点，0=无压抑层或压抑被爽点过早消解。
+- 一致性：时间线/动作空间/事件账本的跨章台账面（对照 materials 时间线摘要与 canon 锚），5 项判据全部成立才给 5：
+  时间线推进连续（story_day 不倒错、场景间无未声明跳跃）；动作空间连贯（人物位置/物品状态场景内不自相矛盾）；
+  事件不重演（已发生事件不被同场景重复安置/命名/执行）；重大事件有后续后果（关键事件在后续有回响，不留无后果断头）；
+  诊断与规则递进（同一诊断/规则前后章递进而非原地重复或倒跳）。任一重大断裂 → 0 分；
+  局部小瑕疵（可被下一章回响修复的轻微断裂）→ 2-4；rationale 必须指明断裂位置（哪两章/哪两个场景）。
 
 判定规则：
 - 每个维度分数必须是 0-5 的整数；分数须与 spec 阈值对照，低于阈值的维度是软性 quality_note（非阻断）。
 - 不得以主观修辞评分替代事实；rationale 引用正文原句作为证据。
 - rationale 长度不超过 {max_chars} 字，整句结尾（超长按整句截断并加省略号）。
 
-输出格式（严格 JSON，键顺序固定）：
-{{"爽点": <int 0-5>, "钩子": <int 0-5>, "压抑": <int 0-5>, "rationale": "<str, ≤{max_chars}字>"}}
+{{"爽点": <int 0-5>, "钩子": <int 0-5>, "压抑": <int 0-5>, "一致性": <int 0-5>, "rationale": "<str, ≤{max_chars}字>"}}
 
 spec（每维最低阈值，分数必须 ≥ 阈值才视为达标）：
 {spec}
@@ -130,7 +137,7 @@ def _parse_bounded(content: str, max_chars: int) -> dict:
     if not isinstance(obj, dict):
         raise ValueError("critic JSON root must be an object")
     out: dict = {}
-    for dim in ("爽点", "钩子", "压抑"):
+    for dim in ("爽点", "钩子", "压抑", "一致性"):
         v = obj.get(dim)
         if isinstance(v, bool) or not isinstance(v, int) or not (0 <= v <= 5):
             raise ValueError(f"critic score for {dim!r} must be int 0-5, got {v!r}")
@@ -204,11 +211,19 @@ def judge_prose(prose: str, spec: dict, provider, trace_id: str,
             "knob_set_hash": ksh,
             "verdict_error": verdict_error,
         }
-    return {
+    verdict = {
         "爽点": parsed["爽点"], "钩子": parsed["钩子"], "压抑": parsed["压抑"],
+        "一致性": parsed["一致性"],
         "rationale": parsed["rationale"],
         "judge_model": judge_model,
         "prompt_ver": PROMPT_VER,
         "knob_set_hash": ksh,
         "verdict_error": None,
     }
+    # R6/T1 (2026-12-05)：一致性 < FLOOR → soft note（非阻断；expand_run 的
+    # 一致性回路 T2 消费它做定向重扩；legacy verdict 无「一致性」键时不带）。
+    consistency = verdict["一致性"]
+    verdict["consistency_note"] = (
+        {"dim": "一致性", "score": consistency, "floor": CONSISTENCY_FLOOR}
+        if consistency < CONSISTENCY_FLOOR else None)
+    return verdict

@@ -561,6 +561,22 @@ def check_prose(prose: str, card: dict, manifest: dict,
                     "threshold": knob,
                     "detail": f"{dim} score {score} below knob {knob} (soft, non-blocking)",
                 })
+        # R6/T1 (2026-12-05)：judge 第 4 维「一致性」— judge face, not a knob.
+        # 一致性 < CONSISTENCY_FLOOR(3) → 同语义 soft quality_note（永不阻断）；
+        # legacy verdict（无「一致性」键，v3 历史叶）不带 → 零回归。
+        if isinstance(verdict, dict) and verdict.get("verdict_error") is None \
+                and "一致性" in verdict:
+            from .satisfaction import CONSISTENCY_FLOOR
+            con = verdict["一致性"]
+            if isinstance(con, int) and not isinstance(con, bool) and con < CONSISTENCY_FLOOR:
+                notes.append({
+                    "check": "quality_note",
+                    "dim": "一致性",
+                    "score": con,
+                    "threshold": CONSISTENCY_FLOOR,
+                    "detail": f"一致性 score {con} below floor {CONSISTENCY_FLOOR} "
+                              f"(soft, non-blocking; 时间线/动作空间/事件重演/后果/诊断递进 断裂)",
+                })
         result["quality_notes"] = notes
 
     # 9. 爽点硬验收（L2）：高潮章设计的 payoff beat 必须在正文引爆。

@@ -440,8 +440,10 @@ from novel_engine.condensed.mark_verified import mark_verified, note_quality
 from novel_engine.condensed import dual_check as _dual_check_mod
 
 
-def _judge_content(scores=(3, 3, 2), rationale="节奏与钩子均达标。") -> str:
+def _judge_content(scores=(3, 3, 2), consistency=5, rationale="节奏与钩子均达标。") -> str:
+    # T1 (R6): the 4-dim judge also emits 一致性 (a judge face, not a knob).
     return json.dumps({"爽点": scores[0], "钩子": scores[1], "压抑": scores[2],
+                       "一致性": consistency,
                        "rationale": rationale}, ensure_ascii=False)
 
 
@@ -592,7 +594,8 @@ def test_judge_verdict_schema():
     ok_post = _RecordingPost(["ok"])
     v = judge_prose("prose…", spec, provider, "trace-1", knob_set_hash_arg="ksh-fixed", post=ok_post)
     assert ok_post.calls == 1
-    assert set(v) == {"爽点", "钩子", "压抑", "rationale", "judge_model",
+    assert set(v) == {"爽点", "钩子", "压抑", "一致性", "consistency_note",
+                      "rationale", "judge_model",
                       "prompt_ver", "knob_set_hash", "verdict_error"}
     assert v["judge_model"] == "stub-judge-model"
     assert v["prompt_ver"] == PROMPT_VER == "v1"

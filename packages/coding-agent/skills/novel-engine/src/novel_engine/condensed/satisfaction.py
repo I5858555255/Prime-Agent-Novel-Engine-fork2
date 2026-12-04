@@ -36,6 +36,12 @@ SAT_VOLUME_TARGET = 0.6
 # Suppression-peak chapters (inside a suppression_release release window) are
 # design-intent suppression, not defects: they are exempt from the climax
 # 爽点 hard check.
+# R6 正文层一致性（C 方案 T1，2026-12-05）：judge 第 4 维「一致性」的
+# 定向重扩 floor 与轮数上限。新增常量，不碰上方 4 个冻结值。
+# floor：一致性 < 3 触发 CON_REPAIR 定向重扩（同构 SAT_RETRY_CAP 回路）。
+# cap：同章 2 轮仍 < floor → 记 escalation 放行（防死循环），计入一致性验收统计。
+CONSISTENCY_FLOOR = 3
+CONSISTENCY_RETRY_CAP = 2
 
 _CJK = re.compile(r"[\u4e00-\u9fff]")
 
