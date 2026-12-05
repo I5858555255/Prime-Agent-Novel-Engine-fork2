@@ -34,7 +34,7 @@
 		"prepare": "husky"
 	},
 	"devDependencies": {
-		"@anthropic-ai/sandbox-runtime": "^0.0.55",
+		"@anthropic-ai/sandbox-runtime": "^0.0.83",
 		"@biomejs/biome": "2.5.15",
 		"@types/node": "^26.6.5",
 		"@typescript/native-preview": "7.0.0-dev.20260120.1",
