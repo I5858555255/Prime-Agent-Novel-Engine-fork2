@@ -40,6 +40,8 @@ REMINED_V4_GATE_B_WORDS = [
     "残页", "痕迹", "米汤", "膝盖", "院子", "黑亮",
     # 第 3 轮重挖（用户裁决 A，超出 §4 ≤2 轮预算；取证 D:/AI/gate_b_remine_v4_round3.json）
     "木牌", "线条", "空洞", "焦距",
+    # 第 3 轮收口 +1（ch49 重扩仍发「灵魂」；取证 round3_close）
+    "灵魂",
 ]
 
 MUST_NOT_BE_COMMON = {"陶罐", "粟米", "气色"}

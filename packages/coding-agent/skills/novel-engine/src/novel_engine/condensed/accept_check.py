@@ -292,6 +292,10 @@ GATE_B_COMMON_WORDS = [
     # 自创关键行为。「木牌」系 F13 伏笔 anchor，但与门 B 词表独立，入表不影响
     # 「兽群/红光回响 ch1–10 ≥1」门禁（回响判定走 runner _foreshadow_echo_due）。
     "木牌", "线条", "空洞", "焦距",
+    # 第 3 轮收口 +1（ch49 重扩仍发「灵魂」；取证 D:/AI/gate_b_remine_v4_round3.json
+    # round3_close）：同族闪回从句抽象名词（迷雾中挣扎的灵魂），jieba n 类误标。
+    # 边界：此为本任务门 B 词表最后一批；再出未覆盖词 = 停 + 报告，不再入表。
+    "灵魂",
 ]
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
