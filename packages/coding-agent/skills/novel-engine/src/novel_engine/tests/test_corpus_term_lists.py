@@ -38,6 +38,8 @@ REMINED_V4_GATE_B_WORDS = [
     # 第 2 轮重挖（取证 D:/AI/gate_b_remine_v4_round2.json）
     "内生", "力度", "喉结", "大地", "扎根", "断句", "机械", "村民",
     "残页", "痕迹", "米汤", "膝盖", "院子", "黑亮",
+    # 第 3 轮重挖（用户裁决 A，超出 §4 ≤2 轮预算；取证 D:/AI/gate_b_remine_v4_round3.json）
+    "木牌", "线条", "空洞", "焦距",
 ]
 
 MUST_NOT_BE_COMMON = {"陶罐", "粟米", "气色"}

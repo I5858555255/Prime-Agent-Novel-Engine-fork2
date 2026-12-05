@@ -285,6 +285,13 @@ GATE_B_COMMON_WORDS = [
     # 4 族），jieba 误标 n 类，非卡外自创关键行为。
     "内生", "力度", "喉结", "大地", "扎根", "断句", "机械", "村民",
     "残页", "痕迹", "米汤", "膝盖", "院子", "黑亮",
+    # T7 扩写门 B 再熔断第 3 轮重挖（2026-12-05，用户裁决 A，超出简报 §4 ≤2 轮
+    # 预算；取证 D:/AI/gate_b_remine_v4_round3.json）：v4 重扩稿 ch8/25 gate-B
+    # 闪回从句命中且第 1/2 轮词表未覆盖的普通候选词。均为卡外普通感观/器物词
+    # （非阳性夹具、非 registry 专名、非 R10 语体 4 族），jieba 误标 n 类，非卡外
+    # 自创关键行为。「木牌」系 F13 伏笔 anchor，但与门 B 词表独立，入表不影响
+    # 「兽群/红光回响 ch1–10 ≥1」门禁（回响判定走 runner _foreshadow_echo_due）。
+    "木牌", "线条", "空洞", "焦距",
 ]
 # Inlined stop-word table (OQ6 v2): the 4 live keys of cross_scene_repeat.json
 # (generic_env_terms 36 + abstract_noun_terms 55 + body_part_terms 58 +
