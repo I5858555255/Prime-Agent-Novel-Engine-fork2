@@ -556,7 +556,7 @@ def test_chinese_calendar_numbers():
 def test_event_id_cannot_substitute_for_required_participants():
     task = plan()
     task["events"][0]["action"] = "村民围观并恐慌"
-    assert any("对应参与者" in error for error in validate_chapter(draft(), task, {}, 0))
+    assert any("缺少'村民'类参与者" in error for error in validate_chapter(draft(), task, {}, 0))
 
 
 def test_eight_true_flags_cannot_replace_event_evidence():
@@ -584,7 +584,11 @@ def test_quote_binding_never_changes_a_review_decision():
     assert not validate_review(checked, "input", value, plan())
 
 
-def test_invalidation_archives_original_and_keeps_spending(tmp_path):
+def test_invalidation_archives_original_and_resets_spending(tmp_path):
+    """Operator invalidation archives the pre-invalidation store + expansion,
+    rolls facts/milestones back to the kept prefix, and resets the durable
+    LLM-call budget of the invalidated chapter so the next attempt has full
+    allowance (a halted re-run must not start from 'budget exhausted')."""
     store = Store(tmp_path)
     committed(store)
     committed(store, 2)
@@ -593,13 +597,16 @@ def test_invalidation_archives_original_and_keeps_spending(tmp_path):
         export_chapter(store, number, canon, ProductionConfig())
     budget = DurableBudget(store, "chapter_2", ProductionConfig())
     budget.request()
+    assert store.operation("chapter_2")[0] == 1
     archive = store.invalidate_from(2, "required event was missing")
     assert (archive / "manuscript_before.sqlite3").is_file()
     assert (archive / "expansion/chapter_0002/manifest.json").is_file()
     assert store.prefix() == 1
     assert store.state()[("陆烬", "掌握线索")] == "第1页缺失"
-    assert store.operation("chapter_2")[0] == 1
+    # invalidate_from zeroes the invalidated chapter's durable call counter
+    # (store.py comment: a halted chapter keeps no spent budget).
+    assert store.operation("chapter_2")[0] == 0
     store.extend_budget("chapter_2", 2, 60, "repair the verified defect")
     resumed = DurableBudget(store, "chapter_2", ProductionConfig())
-    assert resumed.calls == 1 and resumed.limits["max_llm_calls"] == 18
+    assert resumed.calls == 0 and resumed.limits["max_llm_calls"] == 18
     store.close()

@@ -73,14 +73,28 @@ def _llm_check(base_url: str, api_key: str, model: str, materials: str, prose: s
 {prose}
 """
     url = f"{base_url.rstrip('/')}/v1/chat/completions"
-    with httpx.Client(timeout=httpx.Timeout(connect=15, read=300, write=30, pool=30)) as c:
-        r = c.post(url, headers={"Authorization": f"Bearer {api_key}"},
-                   json={"model": model,
-                         "messages": [
-                             {"role": "system",
-                              "content": "你是严格的事实核对员。只报告有依据的问题，不做主观评分。"},
-                             {"role": "user", "content": prompt}],
-                         "max_tokens": max_tokens, "temperature": 0})
+    # 12-30 代理面根修：显式传 proxy 不经 env 读取（同 expand_run，API 境外节点走 7897 代理）
+    import os as _os
+    _proxy = _os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
+    _to = httpx.Timeout(connect=15, read=300, write=30, pool=30)
+    _hdrs = {"Authorization": f"Bearer {api_key}"}
+    _body = {"model": model,
+             "messages": [
+                 {"role": "system",
+                  "content": "你是严格的事实核对员。只报告有依据的问题，不做主观评分。"},
+                 {"role": "user", "content": prompt}],
+             "max_tokens": max_tokens, "temperature": 0}
+    try:
+        if _proxy:
+            with httpx.Client(proxy=_proxy, timeout=_to) as c:
+                r = c.post(url, headers=_hdrs, json=_body)
+                r.raise_for_status()
+        else:
+            raise Exception("no proxy configured")
+    except Exception:
+        with httpx.Client(timeout=_to) as c:
+            r = c.post(url, headers=_hdrs, json=_body)
+            r.raise_for_status()
         r.raise_for_status()
         return r.json()
 

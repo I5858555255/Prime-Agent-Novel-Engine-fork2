@@ -25,12 +25,19 @@ _SRC = Path(__file__).resolve().parents[1]
 # R3 cutover（2026-12-03，叙事一致性层根除 T6/T9）：旧根=pre-v3-canon
 # (6a8c2e81)，源树 bible/registry 已演进——4 条冻结前缀重固化到 v3 字节，
 # 其余 8 条文件 + satisfaction 4 标识符值不动；SEALED.md 记 cutover。
+# R4 cutover（2026-12-09，千万字快节奏重映射前置）：quality_config.json
+# token_cap 30000000→0（用户无 token 上限，真实限额=调用次数 7500/5h、
+# 75000/周由 API 侧管；引擎 guard cap=0=不限额仅观测）——该条冻结前缀
+# 重固化到 12-09 字节；其余 11 条不动。
+# P1 cutover（2026-12-10，千万字快节奏 canon 一次性重映射 3800→2200）：
+# 配角卡 C011-C024 入册 character_registry.json（bible_proposal_fast_v1 §B.3
+# 登记纪律），该条冻结前缀重固化到 P1 字节（4760eabe…）；其余 11 条不动。
 _FROZEN_SHA256 = {
-    "config/quality_config.json": "0ebd1692ce2532fd",
+    "config/quality_config.json": "52b2416c73279934",
     "config/arc_constraints.json": "629cb946a09dd94f",
     "config/gold_set_20.json": "af70151ac8daf4cd",
     "config/condensed_milestones.json": "104d376aa6e67a96",
-    "config/planning/character_registry.json": "5ee78997e7cf962d",
+    "config/planning/character_registry.json": "4760eabeaafc5afe",
     "bible/author_intent.md": "18127b69f7b593e7",
     "bible/character_bible.md": "3aa7389b3c7daf36",
     "bible/decision_rules.md": "c8982a8bd1b8f29c",

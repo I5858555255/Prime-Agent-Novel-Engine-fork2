@@ -157,6 +157,8 @@ python -m pytest novel_engine/tests/test_condensed_production.py -v
   字数与预算、生成与质检流程、外部扩写包、恢复/审计/完成标准。
 * **[公开提示词学习与前期留存设计](packages/coding-agent/skills/novel-engine/docs/公开提示词学习与前期留存设计.md)**：
   学习 `新建文件夹` 公开提示词的使用方式并融入引擎（文风操作层 + 前期留存设计 + 冲突项降级收录），含 Q1–Q5 作者决策与四段实施计划（Proposed，2026-11-29）。
+* **[简写层地基修复设计](packages/coding-agent/skills/novel-engine/docs/简写层地基修复设计.md)**：
+  ch1–10 地基缺陷修复——简写层 7 缺口 + 扩写层 2 程序门，V01 前 2 份中纲（ch1–50）测试批重生成 + 新输出根试产，含 Q-批/Q-门作者决策与三提交实施计划（Proposed，2026-12-01）。
 * **[参考方法 ×8（公开材料降级收录）](packages/coding-agent/skills/novel-engine/docs/)**：
   `参考方法-文风分层描述` / `-爽感公式` / `-描写公式与叙事单元` / `-角色生成` / `-图谱边提取` / `-一致性检查对照` / `-章节分析输出范式` / `-润色流程`——只提炼可学方法 + 与既有机制冲突理由，不复制原文。
 * **[既有质量层设计稿](packages/coding-agent/skills/novel-engine/docs/superpowers/)**：`quality-layer-m2-oq-minimal-loop-design.md`（OQ 最小回路）+ `quality-layer-m2-story-arc-design.md`（故事弧质量层）。

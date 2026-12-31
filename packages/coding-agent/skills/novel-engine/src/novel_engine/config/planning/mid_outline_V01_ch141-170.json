@@ -20,7 +20,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「跟随学习辨识毒草」=跟做/抓握/指认级，辨识语义由陈老根讲解承担。",
+      "status": "approved"
     },
     "142": {
       "chapter": 142,
@@ -29,7 +30,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "143": {
       "chapter": 143,
@@ -38,7 +40,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：接近描述陈老根呼吸法运用场景的边界"
+      "boundary_note": "需人工确认：接近描述陈老根呼吸法运用场景的边界",
+      "status": "approved"
     },
     "144": {
       "chapter": 144,
@@ -47,7 +50,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：陆烬旁观呼吸法实战运用，涉及C002能力展示"
+      "boundary_note": "需人工确认：陆烬旁观呼吸法实战运用，涉及C002能力展示",
+      "status": "approved"
     },
     "145": {
       "chapter": 145,
@@ -56,16 +60,17 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「询问几刀是怎么回事」=2-3字短句（『根伯…几刀』级指问），非成句疑问；陈老根简答。",
+      "status": "approved"
     },
     "146": {
       "chapter": 146,
       "core_event": "陆烬将奇异草叶拿给村里老人看，老人神色微变，称似是迷雾边缘才有的东西",
       "characters": [
-        "C001",
-        "C003"
+        "C001"
       ],
-      "boundary_note": "需人工确认：涉及迷雾边缘物产，接近F004相关环境"
+      "boundary_note": "需人工确认：涉及迷雾边缘物产，接近F004相关环境；P3批2 C空间归一：村里老人=村中泛配角，生成名；原本地 C003（全局=沈知微，V3 角色）不得登场。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「将草叶拿给老人看」=递物动作（抓握→伸手递出），不写解释性陈述。",
+      "status": "approved"
     },
     "147": {
       "chapter": 147,
@@ -74,7 +79,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "148": {
       "chapter": 148,
@@ -83,7 +89,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：涉及古老刻痕，可能接近未知传承信息边界"
+      "boundary_note": "需人工确认：涉及古老刻痕，可能接近未知传承信息边界",
+      "status": "approved"
     },
     "149": {
       "chapter": 149,
@@ -92,7 +99,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "150": {
       "chapter": 150,
@@ -101,7 +109,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "151": {
       "chapter": 151,
@@ -110,7 +119,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "152": {
       "chapter": 152,
@@ -118,7 +128,8 @@
       "characters": [
         "C001"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "153": {
       "chapter": 153,
@@ -127,7 +138,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "154": {
       "chapter": 154,
@@ -136,7 +148,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：C001旁观呼吸法练习，是否接近F002边界"
+      "boundary_note": "需人工确认：C001旁观呼吸法练习，是否接近F002边界",
+      "status": "approved"
     },
     "155": {
       "chapter": 155,
@@ -145,7 +158,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "156": {
       "chapter": 156,
@@ -154,7 +168,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": " P3批3形态红线：陆烬'询问壁画内容'=单音节/2-3字短句（指问'那是什么'级），不成整句；陈老根含糊回应=成人侧承担语义。",
+      "status": "approved"
     },
     "157": {
       "chapter": 157,
@@ -163,7 +178,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "158": {
       "chapter": 158,
@@ -171,7 +187,8 @@
       "characters": [
         "C001"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "159": {
       "chapter": 159,
@@ -180,7 +197,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": " P3批3代签12-13 F001 消歧族锚：残碑/碑纹=山中旧碑（村中/山林语境），≠F001 七窍碑残页（皇室秘藏语境）；陈老根辨认纹路=武者旧识（R09 尺度：允许认知判断，不得伴随主动揭穿来历）；state_changes 不得写 F001 evidence 标记。",
+      "status": "approved"
     },
     "160": {
       "chapter": 160,
@@ -189,36 +207,37 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": " P3批3代签12-13 F001 消歧族锚：残碑/碑纹=山中旧碑（村中/山林语境），≠F001 七窍碑残页（皇室秘藏语境）；陈老根辨认纹路=武者旧识（R09 尺度：允许认知判断，不得伴随主动揭穿来历）；state_changes 不得写 F001 evidence 标记。",
+      "status": "approved"
     },
     "161": {
       "chapter": 161,
       "core_event": "村中猎户老周进山失踪三日，村民组织搜寻队，陆烬随陈老根参与",
       "characters": [
         "C001",
-        "C002",
-        "C003"
+        "C002"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批3 C空间归一：原C003=本地村中猎户老周（全局C003=沈知微V3，不得本段登场），生成名，无跨章连续除非中纲说明；陆烬侧体态=档位1 早期体态（P3批3红线，ch100-440）：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/简单指令执行/复述警示/藏掩回避/跟随晨练）；仍为幼童，不成整句、无抽象动机分析；体态上限跟随 core_event，不反向压低。",
+      "status": "approved"
     },
     "162": {
       "chapter": 162,
       "core_event": "搜寻队在迷雾边缘发现老周遗留的猎刀与血迹，但未见其人，气氛诡异",
       "characters": [
         "C001",
-        "C002",
-        "C003"
+        "C002"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批3 C空间归一：原C003=本地村中猎户老周（同ch161）（全局C003=沈知微V3，不得本段登场），生成名，无跨章连续除非中纲说明；陆烬侧体态=档位1 早期体态（P3批3红线，ch100-440）：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/简单指令执行/复述警示/藏掩回避/跟随晨练）；仍为幼童，不成整句、无抽象动机分析；体态上限跟随 core_event，不反向压低。",
+      "status": "approved"
     },
     "163": {
       "chapter": 163,
       "core_event": "陈老根私下检查血迹，发现异常干涸痕迹，独自在院中练习呼吸法至深夜",
       "characters": [
-        "C002",
-        "C003"
+        "C002"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批3 C空间归一：原C003=本地（C003段）村中猎户老周遗留痕迹（全局C003=沈知微V3，不得本段登场），生成名，无跨章连续除非中纲说明；陆烬侧体态=档位1 早期体态（P3批3红线，ch100-440）：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/简单指令执行/复述警示/藏掩回避/跟随晨练）；仍为幼童，不成整句、无抽象动机分析；体态上限跟随 core_event，不反向压低。",
+      "status": "approved"
     },
     "164": {
       "chapter": 164,
@@ -227,7 +246,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": "需人工确认：梦境涉及降生异象（F004埋设），但未点明根源，是否触及边界？"
+      "boundary_note": "需人工确认：梦境涉及降生异象（F004埋设），但未点明根源，是否触及边界？ P3批3形态红线：陆烬'察觉养父异常，追问无果'=抓握/凝视/简短音节追问级，不写抽象心理梳理。",
+      "status": "approved"
     },
     "165": {
       "chapter": 165,
@@ -236,7 +256,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "166": {
       "chapter": 166,
@@ -245,16 +266,17 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "167": {
       "chapter": 167,
       "core_event": "陆烬向村中老人打听迷雾传说，得知异象往事",
       "characters": [
-        "C001",
-        "C003"
+        "C001"
       ],
-      "boundary_note": "需人工确认：提及迷雾异象往事，接近伏笔F004（神魂跨界异象）"
+      "boundary_note": "P3批3 C空间归一：原C003=本地村中老人（全局C003=沈知微V3，不得本段登场），生成名，无跨章连续除非中纲说明；陆烬侧体态=档位1 早期体态（P3批3红线，ch100-440）：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/简单指令执行/复述警示/藏掩回避/跟随晨练）；仍为幼童，不成整句、无抽象动机分析；体态上限跟随 core_event，不反向压低。 需人工确认：提及迷雾异象往事，接近伏笔F004（神魂跨界异象）",
+      "status": "approved"
     },
     "168": {
       "chapter": 168,
@@ -263,7 +285,8 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "169": {
       "chapter": 169,
@@ -272,16 +295,17 @@
         "C001",
         "C002"
       ],
-      "boundary_note": null
+      "boundary_note": null,
+      "status": "approved"
     },
     "170": {
       "chapter": 170,
       "core_event": "村中猎户带回迷雾附近发现的奇异金属碎片",
       "characters": [
-        "C001",
-        "C003"
+        "C001"
       ],
-      "boundary_note": null
+      "boundary_note": "P3批3 C空间归一：原C003=本地村中猎户（全局C003=沈知微V3，不得本段登场），生成名，无跨章连续除非中纲说明；陆烬侧体态=档位1 早期体态（P3批3红线，ch100-440）：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/简单指令执行/复述警示/藏掩回避/跟随晨练）；仍为幼童，不成整句、无抽象动机分析；体态上限跟随 core_event，不反向压低。",
+      "status": "approved"
     }
   }
 }

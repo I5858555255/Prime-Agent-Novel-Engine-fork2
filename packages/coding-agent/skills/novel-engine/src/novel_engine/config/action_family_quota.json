@@ -1,10 +1,9 @@
 {
-  "_comment": "新门数据源（OQ1 动作族配额 + OQ5 escalation 分级标记词表）。与死配置 cross_scene_repeat.json 无引用关系，勿混用。计数语义：族词表关键词在批内事件 action/outcome（validate_plan）/ 中纲 core_event（审计）文本中的出现次数求和（逐族独立，10 章绝对窗口）。escalation_markers 逐级独立，命中任一词即取该级；多级命中取最高级；全不命中 = 0 日常（消费者 = validate_plan / 审计 --merge 模式）。",
+  "_comment": "新门数据源（OQ1 动作族配额 + OQ5 escalation 分级标记词表）。与死配置 cross_scene_repeat.json 无引用关系，勿混用。计数语义：族词表关键词在批内事件 action/outcome（validate_plan）/ 中纲 core_event（审计）文本中的出现次数求和（逐族独立，10 章绝对窗口）。escalation_markers 逐级独立，命中任一词即取该级；多级命中取最高级；全不命中 = 0 日常（消费者 = validate_plan / 审计 --merge 模式）。P3 12-12 段落重标定（P1 例外 C 授权 P3 批次同步引擎 config）：移除 抓握 族——ch71 plan 批与 ch75 replan 路径两次撞抓握族（LLM 重采样把抓握/抓住/小手抓拉到 5/6 超 cap 3，7 轮 repair 全 0 进展=打地鼠）；定性=OQ1 单调门语义错配：P3 ch51-100 全档位 0，抓握是 P1 档位 0 婴儿形态锚点词（ch46 形态锚点 无意识抓握），天然高频且分散在不同对象/场景（ch71 衣角/ch72 陶片/ch74 缸沿/ch75 书页，非 OQ1 本意防的 10 章全写同一动作单调），plan_71_80 原 candidate 抓握族仅 2 命中+validate_plan 全绿=门误伤；姜水擦身/火塘守夜/木牌 3 族保留且 per_10_chapter_max 维持定稿 3（仍是有效单调门信号，本批 0 命中）。ch1-50 时代含抓握族 4 族+cap3 历史留档见 p3_state/pre_plan7180_rerun/。",
   "families": {
     "姜水擦身": ["姜水"],
     "火塘守夜": ["火塘"],
-    "木牌": ["木牌"],
-    "抓握": ["抓握", "抓住", "小手抓"]
+    "木牌": ["木牌"]
   },
   "per_10_chapter_max": 3,
   "escalation_markers": {

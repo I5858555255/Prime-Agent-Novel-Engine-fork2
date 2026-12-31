@@ -30,6 +30,11 @@ class Store:
         self.root.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.root / "manuscript.sqlite3")
         self.db.execute("PRAGMA journal_mode=WAL")
+        # P3 批 4 ch242 根修（12-13）：双写者并发面（plan 层 runner run 与 扩写链
+        # runner expand 子进程同写本库）——默认 busy_timeout=0 下写锁互撞即
+        # OperationalError "database is locked" 停批。设 30s 等待窗口：写者
+        # 串行等待而非崩溃（WAL 读不受影响；两写者均为小行写，30s 远够）。
+        self.db.execute("PRAGMA busy_timeout=30000")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL);

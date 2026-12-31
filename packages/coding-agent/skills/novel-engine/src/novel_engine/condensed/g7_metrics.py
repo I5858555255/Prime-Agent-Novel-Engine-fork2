@@ -18,7 +18,13 @@ from pathlib import Path
 
 # OQ1 全词表（G7 指标 2 命中口径；与 action_family_quota.json families 同值——
 # 内联常量保证 g7_metrics 零依赖可测，HC2 不 import 死配置）。
-G7_FAMILY_TERMS = ["姜水", "火塘", "木牌", "抓握", "抓住", "小手抓"]
+# P1 12-09 快节奏重映射 + 12-10 P2 停报裁决（R1）：'瘴雾'=canon 自造敏感序描写词
+#（替代档位 0/1 起禁用的'浊气'；原词'雾浊'因 substring 自撞'浊气'致 ch1 修复环
+# 3 轮未消化停报，全处替换为'瘴雾'；'瘴雾'不含'浊气'，不再自撞）。
+# 见 canon.json 顶层 cultivation_tiers 档位 0 允许列，入 G7 词族基线
+# （G7 词族基线=本平表；config/action_family_quota.json families 为结构化
+# 配额表，不新增家族结构，故仅在此平表加 1 词）。
+G7_FAMILY_TERMS = ["姜水", "火塘", "木牌", "抓握", "抓住", "小手抓", "瘴雾"]
 # G7 指标 6 AI 词密度 4 词（旧根基线 8.0/章 同词表）。
 G7_AI_TERMS = ["仿佛", "似的", "似乎在", "心中充满了"]
 G7_CHAPTERS = range(1, 11)

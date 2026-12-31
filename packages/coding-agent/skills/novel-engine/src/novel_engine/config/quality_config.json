@@ -44,7 +44,7 @@
     ],
     "fallback_stage_knobs": true
   },
-  "token_cap": 30000000,
+  "token_cap": 0,
   "alert_pct": 90,
   "rationale_max_chars": 80,
   "beat_coverage_threshold": 0.6,

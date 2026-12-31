@@ -118,10 +118,24 @@ def _judge_http(provider, prompt: str) -> str:
     }
     if reasoning_effort:
         body["reasoning_effort"] = reasoning_effort
-    with httpx.Client(timeout=httpx.Timeout(connect=15, read=300, write=30, pool=30)) as client:
-        r = client.post(url, headers={"Authorization": f"Bearer {api_key}"}, json=body)
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
+    # 12-30 代理面根修：显式传 proxy 不经 env 读取（同 expand_run，API 境外节点走 7897 代理）
+    import os as _os
+    _proxy = _os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
+    _to = httpx.Timeout(connect=15, read=300, write=30, pool=30)
+    _hdrs = {"Authorization": f"Bearer {api_key}"}
+    try:
+        if _proxy:
+            with httpx.Client(proxy=_proxy, timeout=_to) as client:
+                r = client.post(url, headers=_hdrs, json=body)
+                r.raise_for_status()
+                return r.json()["choices"][0]["message"]["content"]
+        else:
+            raise Exception("no proxy configured")
+    except Exception:
+        with httpx.Client(timeout=_to) as client:
+            r = client.post(url, headers=_hdrs, json=body)
+            r.raise_for_status()
+            return r.json()["choices"][0]["message"]["content"]
 
 
 def _parse_bounded(content: str, max_chars: int) -> dict:

@@ -338,6 +338,22 @@ def export_chapter(store, number, canon, config):
                                     "accept_check.py": "程序验收器，纯标准库；python accept_check.py <pkg> <正文文件> [--out 报告.json]"},
                 "approved_style_sample_provided": False,
                 "files": {name: hashlib.sha256(content.encode()).hexdigest() for name, content in files.items()}}
+    # 12-13 引擎缺陷族 #6（重导保 verified）：canon 迁移（migrate-canon）后
+    # run 重导循环会重建 manifest；若直接丢弃旧 manifest 的 verification 键，
+    # 全部已验收章的 verified 标记被冲（P3 ch1-174 实证面）。旧包在档且
+    # source_hash 一致 → 保留 verification/verification_history（重导不改验收态）；
+    # 验收态字段（external_expansion_verified）同步沿用，防 stale False 面。
+    old_manifest_path = directory / "manifest.json"
+    if old_manifest_path.exists():
+        try:
+            old_manifest = json.loads(old_manifest_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            old_manifest = {}
+        if old_manifest.get("source_hash") == record["hash"]:
+            for key in ("verification", "verification_history"):
+                if old_manifest.get(key) is not None:
+                    manifest[key] = old_manifest[key]
+            manifest["external_expansion_verified"] = bool(old_manifest.get("external_expansion_verified"))
     atomic_write(directory / "manifest.json", dumps(manifest))
     verify_export(directory)
     with store.db:

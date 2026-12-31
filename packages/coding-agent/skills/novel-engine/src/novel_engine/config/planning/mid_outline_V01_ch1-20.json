@@ -1,190 +1,220 @@
 {
-  "meta": {
-    "vid": "V01",
-    "range": [
-      1,
-      20
-    ],
-    "node_chapters_in_range": [
-      1,
-      2,
-      5,
-      9,
-      17
-    ],
-    "generated_at": "2026-12-01T18:41:48+00:00",
-    "batch_size": 6,
-    "status": "draft",
-    "audit": {
-      "last_run": true
-    }
-  },
-  "entries": {
-    "10": {
-      "chapter": 10,
-      "core_event": "陈老根抱陆烬坐门槛，忽然透露雾里捡他时他抓握得比谁都紧，陆烬抬头看他，陈老根再未开口",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": "观察总结章（R5 中纲要务）：陈老根借'雾里捡你时抓握最紧'把 R3 触发阈值表说破——陆烬对气味(腥/苦/浊)最敏感(哭闹须隔绝)、迷雾低鸣与心跳同步、光影仅凝视、草药苦味触发抓握且吸收异常；须以婴孩已发生的反应为依据归纳，不得写成抽象机制分析。",
-      "escalation": 2,
-      "pov": "陆烬",
-      "status": "approved"
-    },
-    "11": {
-      "chapter": 11,
-      "core_event": "陈老根带陆烬溪边采药，陆烬脚滑险落水；陆烬发现溪边有不明脚印延伸向迷雾",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 1,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "12": {
-      "chapter": 12,
-      "core_event": "陆烬夜扒窗缝见根伯院中独练呼吸法，次日察觉根伯手腕旧疤位置异样，疑心顿生",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 2,
-      "pov": "陆烬",
-      "status": "approved"
-    },
-    "13": {
-      "chapter": 13,
-      "core_event": "猎户之子赵小石头推搡陆烬抢他手中的干柴，陆烬踉跄跌地，陈老根闻声赶来将赵小石头拎起对峙，赵父赶到赔不是",
-      "characters": [],
-      "boundary_note": null,
-      "escalation": 1,
-      "pov": "陆烬",
-      "status": "approved"
-    },
-    "14": {
-      "chapter": 14,
-      "core_event": "陈老根夜练那套呼吸的法子，陆烬蹲门槛外看，练毕根伯面色红润说\"你睡你的\"，陆烬拽根伯衣角问\"你脸怎么红得像喝了酒\"，根伯只拍他脑袋不答",
-      "characters": [],
-      "boundary_note": null,
-      "escalation": 0,
-      "pov": "陆烬",
-      "status": "approved"
-    },
-    "15": {
-      "chapter": 15,
-      "core_event": "赶集日沈家仆当众讥陆烬\"来路不明的野种\"，陈老根不接话搁药篓，陆烬探手把雾叶塞沈仆掌心，沈仆捏着叶子当场打脸愣住说不出话，沈掌柜出来赔笑",
-      "characters": [],
-      "boundary_note": null,
-      "escalation": 3,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "16": {
-      "chapter": 16,
-      "core_event": "陈老根夜唤陆烬严嘱\"雾那边不许去\"语气重得反常，陆烬问\"为什么\"根伯不答只抱他回被窝，陆烬盯着窗外雾光第一次察觉根伯怕那团雾",
-      "characters": [],
-      "boundary_note": null,
-      "escalation": 2,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "18": {
-      "chapter": 18,
-      "core_event": "陆烬趁陈老根不在溜出屋朝雾边走，被根伯追回来一把拎住后领拽回院中，根伯把门闩插上对峙般",
-      "characters": [],
-      "boundary_note": null,
-      "escalation": 1,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "19": {
-      "chapter": 19,
-      "core_event": "陆烬因被禁足迷雾边界与陈老根争吵，根伯首次露出严厉神色，陆烬赌气跑向村后小径",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 1,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "20": {
-      "chapter": 20,
-      "core_event": "陆烬村后小径遇货郎，货郎闲谈提及雾里住着不干净东西的传闻，陈老根寻回时神色异样未多言",
-      "characters": [
-        "C001",
-        "C002",
-        "C003"
-      ],
-      "boundary_note": null,
-      "escalation": 2,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "3": {
-      "chapter": 3,
-      "core_event": "邻妇上门探问来历，陈老根含糊应付后关门，陆烬忽止啼小脸偏转望向村外雾色",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": "村庄组织性反应（R5 中纲要务）：降生异象已传开，族老/里正须上门——或要孩子、或报里正，或全村默契'装聋作哑'；陈老根的应对须落到村庄层面的处置结果，不得只写邻家妇人的私人探问。",
-      "escalation": 0,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "4": {
-      "chapter": 4,
-      "core_event": "陆烬夜夜低烧，陈老根以草药敷额，婴孩迷糊呢喃不明音节，陈老根察觉其掌心淡青色旧痕非天生",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 2,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "6": {
-      "chapter": 6,
-      "core_event": "猎户赵四登门告知迷雾兽群北移压境，陈老根发现窗缝渗入雾丝，当夜加固门窗将陆烬移入里屋",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 1,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "7": {
-      "chapter": 7,
-      "core_event": "陈老根独自在院中练一套笨拙调息之法，陆烬窗后观看，收势后喃喃还差得远，指节微颤暗示过往",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 2,
-      "pov": "陈老根",
-      "status": "approved"
-    },
-    "8": {
-      "chapter": 8,
-      "core_event": "草药师周婆婆为陆烬诊脉断言先天不足，被婴孩对苦药汁的异常反应惊住改口且养着看，陈老根获得转机",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "escalation": 3,
-      "pov": "陈老根",
-      "status": "approved"
-    }
+ "meta": {
+  "vid": "V01",
+  "range": [
+   1,
+   20
+  ],
+  "node_chapters_in_range": [
+   1,
+   2,
+   5,
+   9,
+   17
+  ],
+  "generated_at": "2026-12-01T18:41:48+00:00",
+  "batch_size": 6,
+  "status": "draft",
+  "audit": {
+   "last_run": true
   }
+ },
+ "entries": {
+  "10": {
+   "chapter": 10,
+   "core_event": "陈老根抱陆烬坐门槛，忽然透露雾里捡他时他抓握得比谁都紧，陆烬抬头看他，陈老根再未开口",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": "观察总结章（R5 中纲要务）：陈老根借'雾里捡你时抓握最紧'把 R3 触发阈值表说破——陆烬对气味(腥/苦/浊)最敏感(哭闹须隔绝)、迷雾低鸣与心跳同步、光影仅凝视、草药苦味触发抓握且吸收异常；须以婴孩已发生的反应为依据归纳，不得写成抽象机制分析。",
+   "escalation": 2,
+   "pov": "陆烬",
+   "status": "approved"
+  },
+  "11": {
+   "chapter": 11,
+   "core_event": "陈老根带陆烬溪边采药，陆烬脚滑险落水；陆烬发现溪边有不明脚印延伸向迷雾",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 1,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "12": {
+   "chapter": 12,
+   "core_event": "陆烬夜扒窗缝见根伯院中独练呼吸法，次日察觉根伯手腕旧疤位置异样，疑心顿生",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 2,
+   "pov": "陆烬",
+   "status": "approved"
+  },
+  "13": {
+   "chapter": 13,
+   "core_event": "猎户之子赵小石头推搡陆烬抢他手中的干柴，陆烬踉跄跌地，陈老根闻声赶来将赵小石头拎起对峙，赵父赶到赔不是",
+   "characters": [],
+   "boundary_note": null,
+   "escalation": 1,
+   "pov": "陆烬",
+   "status": "approved"
+  },
+  "14": {
+   "chapter": 14,
+   "core_event": "陈老根夜练那套呼吸的法子，陆烬蹲门槛外看，练毕根伯面色红润说\"你睡你的\"，陆烬拽根伯衣角问\"你脸怎么红得像喝了酒\"，根伯只拍他脑袋不答",
+   "characters": [],
+   "boundary_note": null,
+   "escalation": 0,
+   "pov": "陆烬",
+   "status": "approved"
+  },
+  "15": {
+   "chapter": 15,
+   "core_event": "赶集日沈家仆当众讥陆烬\"来路不明的野种\"，陈老根不接话搁药篓，陆烬探手把雾叶塞沈仆掌心，沈仆捏着叶子当场打脸愣住说不出话，沈掌柜出来赔笑",
+   "characters": [],
+   "boundary_note": null,
+   "escalation": 3,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "16": {
+   "chapter": 16,
+   "core_event": "陈老根夜唤陆烬严嘱\"雾那边不许去\"语气重得反常，陆烬问\"为什么\"根伯不答只抱他回被窝，陆烬盯着窗外雾光第一次察觉根伯怕那团雾",
+   "characters": [],
+   "boundary_note": null,
+   "escalation": 2,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "18": {
+   "chapter": 18,
+   "core_event": "陆烬趁陈老根不在溜出屋朝雾边走，被根伯追回来一把拎住后领拽回院中，根伯把门闩插上对峙般",
+   "characters": [],
+   "boundary_note": null,
+   "escalation": 1,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "19": {
+   "chapter": 19,
+   "core_event": "陆烬因被禁足迷雾边界与陈老根争吵，根伯首次露出严厉神色，陆烬赌气跑向村后小径",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 1,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "20": {
+   "chapter": 20,
+   "core_event": "陆烬村后小径遇货郎，货郎闲谈提及雾里住着不干净东西的传闻，陈老根寻回时神色异样未多言",
+   "characters": [
+    "C001",
+    "C002",
+    "C003"
+   ],
+   "boundary_note": null,
+   "escalation": 2,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "3": {
+   "chapter": 3,
+   "core_event": "邻妇上门探问来历，陈老根含糊应付后关门，陆烬忽止啼小脸偏转望向村外雾色",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": "村庄组织性反应（R5 中纲要务）：降生异象已传开，族老/里正须上门——或要孩子、或报里正，或全村默契'装聋作哑'；陈老根的应对须落到村庄层面的处置结果，不得只写邻家妇人的私人探问。 P3 ch1 停报裁定12-14（R24 C-space 命名面）：里正/族老=匿名头衔指代（canon 无名面，禁自造专名如「赵德顺」；「赵」姓禁用于本村角色——赵四=C019 赵家 V1 冲突线 F13 锚词，非本村凡人）。对白用「里正」头衔。",
+   "escalation": 0,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "4": {
+   "chapter": 4,
+   "core_event": "陆烬夜夜低烧，陈老根以草药敷额，婴孩迷糊呢喃不明音节，陈老根察觉其掌心淡青色旧痕非天生",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 2,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "6": {
+   "chapter": 6,
+   "core_event": "猎户赵四登门告知迷雾兽群北移压境，陈老根发现窗缝渗入雾丝，当夜加固门窗将陆烬移入里屋",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 1,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "7": {
+   "chapter": 7,
+   "core_event": "陈老根独自在院中练一套笨拙调息之法，陆烬窗后观看，收势后喃喃还差得远，指节微颤暗示过往",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 2,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "8": {
+   "chapter": 8,
+   "core_event": "草药师周婆婆为陆烬诊脉断言先天不足，被婴孩对苦药汁的异常反应惊住改口且养着看，陈老根获得转机",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "escalation": 3,
+   "pov": "陈老根",
+   "status": "approved"
+  },
+  "1": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "core_event": "迷雾边缘蓝光异象，陈老根劈柴时循光发现湿布包裹的婴孩，小手紧扣其指节，抱婴归家；村口村民目睹异光惊恐后退议论，婴孩遇雾侧残余瘴气剧烈哭闹，陈老根将其移至远离雾源的角落安置。",
+   "boundary_note": "P3 ch1 断链补 12-13（源=committed plan N001；14 bug 评审裁定面）：档位0 硬锚（12-13 R18-R21 裁定）：陆烬 3-4 月婴儿仅反射动作（抓握/凝视/惊缩/哭闹/吞咽/哼唧），禁指向/点头/咀嚼/取食/坐起/发音词句；异常信号 ≤1 处/章（气味>迷雾>光影>草药四级，不得自造）；POV=陈老根限制（陆烬仅外部可观察行为+生理反应，禁「陆烬感到/知道」类独白）。黄金三章密度（R23）：章末=硬钩子（危机到场/冲突升级/异象首现/关键人物入场），禁喂米汤/做早餐类日常收尾；陈老根篇幅 ≤50%/章，陆烬异常可观察面 ≥ 陈老根；对白必须携带信息（推进信息/冲突/人物之一）。造字裁定（R22）：瘴=canonical，「瘴」禁用。 ch1 专项锚：① 陆烬全程未命名（N002 命名在 ch2，本章禁「陆烬」称谓，写「婴孩」）；② 章末钩子=异象首现延续（蓝光+哭声引村民议论到门口，非日常安置收尾）；③ 武者痕迹第一处（劈柴发力过稳）本章落地；④ 瘴=canonical 词（R22）。",
+   "chapter": 1
+  },
+  "2": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "core_event": "陈老根取炭灰在木板上刻下「陆烬」完成命名，顺手以干草叉评估院内地形平整度（武者痕迹第二处）；烧米汤喂养，婴孩触碰碗沿吞咽吸力超出常规；夜间婴孩对窗缝微光持续凝视，不哭闹。",
+   "boundary_note": "P3 ch2 断链补 12-13（源=committed plan N002；14 bug 评审裁定面）：档位0 硬锚（12-13 R18-R21 裁定）：陆烬 3-4 月婴儿仅反射动作（抓握/凝视/惊缩/哭闹/吞咽/哼唧），禁指向/点头/咀嚼/取食/坐起/发音词句；异常信号 ≤1 处/章（气味>迷雾>光影>草药四级，不得自造）；POV=陈老根限制（陆烬仅外部可观察行为+生理反应，禁「陆烬感到/知道」类独白）。黄金三章密度（R23）：章末=硬钩子（危机到场/冲突升级/异象首现/关键人物入场），禁喂米汤/做早餐类日常收尾；陈老根篇幅 ≤50%/章，陆烬异常可观察面 ≥ 陈老根；对白必须携带信息（推进信息/冲突/人物之一）。造字裁定（R22）：瘴=canonical，「瘴」禁用。 ch2 专项锚：① 场景序裁定=先安置婴孩于干草垫再刻字（bug#9 倒序面：禁「放下婴儿→又写被放在草垫」式时间回跳）；② 烧红炭尖刻字=焦屑卷起+木面细响（bug#10，禁「木屑飞溅」）；③ 婴孩全程未命名（N002=本章刻字完成命名，刻字完成前称「婴孩」）；④ 章末钩子=夜间窗缝微光凝视（异象信号面，非喂米汤收尾）。",
+   "chapter": 2
+  },
+  "5": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "core_event": "陈老根劈柴发力过稳、下盘沉稳（武者痕迹回响），婴孩在院中观察；傍晚迷雾逼近村口，婴孩心跳与迷雾低鸣同步（体质伏笔首次落地），陈老根抱其回里屋；分级反应模式在家庭中稳定。",
+   "boundary_note": "P3 ch5 断链补 12-13（源=committed plan N003；14 bug 评审裁定面）：档位0 硬锚（12-13 R18-R21 裁定）：陆烬 3-4 月婴儿仅反射动作（抓握/凝视/惊缩/哭闹/吞咽/哼唧），禁指向/点头/咀嚼/取食/坐起/发音词句；异常信号 ≤1 处/章（气味>迷雾>光影>草药四级，不得自造）；POV=陈老根限制（陆烬仅外部可观察行为+生理反应，禁「陆烬感到/知道」类独白）。黄金三章密度（R23）：章末=硬钩子（危机到场/冲突升级/异象首现/关键人物入场），禁喂米汤/做早餐类日常收尾；陈老根篇幅 ≤50%/章，陆烬异常可观察面 ≥ 陈老根；对白必须携带信息（推进信息/冲突/人物之一）。造字裁定（R22）：瘴=canonical，「瘴」禁用。 ch5 专项锚：① 进食面=米汤/米糊吞咽（禁「米条/咀嚼/点头/坐起/托下巴/揉惺忪眼」类超龄动作，bug#5/#12）；② 道具一致性（R20）：短斧=陈老根标配（禁柴刀）、陶勺=勺底（禁杯底）；③ 空间连续性（bug#3）：陈老根探婴孩须起身进里屋（禁门槛内伸手探里屋颈侧）；④ 章末钩子=迷雾低鸣与心跳同步（异象首现升级，禁做早餐收尾）。",
+   "chapter": 5
+  }
+ }
 }

@@ -92,9 +92,12 @@ def test_orphan_prevention_default_consumes_file():
 
 
 def test_orphan_prevention_config_shape():
-    """config 文件两键布局（families + escalation_markers）+ OQ1/OQ5 定稿值。"""
+    """config 文件两键布局（families + escalation_markers）+ OQ1/OQ5 定稿值。
+    P3 12-12 段落重标定（P1 例外 C）：移除『抓握』族（P3 ch51-100 全档位 0，
+    抓握=P1 档位 0 婴儿形态锚点词，天然高频分散，非 OQ1 单调门本意；ch71/75
+    两停实证门误伤，详见 config _comment）。families 现 3 族，per_10_chapter_max 维持 3。"""
     data = json.loads(QUOTA_PATH.read_text(encoding="utf-8"))
-    assert set(data["families"]) == {"姜水擦身", "火塘守夜", "木牌", "抓握"}
+    assert set(data["families"]) == {"姜水擦身", "火塘守夜", "木牌"}
     assert data["per_10_chapter_max"] == 3
     markers = data["escalation_markers"]
     # OQ5：L1 11 词 / L2 11 词 / L3 10 词 = 32 词，全 2 字词。

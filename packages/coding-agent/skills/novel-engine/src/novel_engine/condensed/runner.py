@@ -227,6 +227,22 @@ class CondensedPipeline:
                "婴儿视角（陆烬）场景至多 1/3；婴儿感知须写在 " + pov + " 的视角内（其所见/所闻/所抱），"
                "不得独立成婴儿外部叙述场景。")
 
+    def _draft_event_guard(self, plan):
+        """12-13 P3 ch353 根修（虚构事件引用族）：钉死 draft 层合法事件号集合。
+
+        draft LLM 发明 plan 外事件号（ch353 E4 不在 plan，「场景S2事件引用无效」
+        r2/r4-r6 ×4 churn），或删 S2 只剩 1 场景（「需要2至6个完整场景」r1/r3）
+        结构振荡耗尽。合法事件号 + 场景数 + 对白下限钉为契约硬条款（数据无关，
+        全 3000 章受益；契约变更经 T5 auto-reset 自动清毒化 draft）。"""
+        ids = [e.get("id") for e in (plan or {}).get("events", [])
+               if isinstance(e, dict) and e.get("id")]
+        if not ids:
+            return ""
+        return ("\n\n【事件编号钉死】本章合法事件号仅：" + ", ".join(ids) +
+                "；beat.event_ids 必须为其子集，跨场景可复用同一事件号，"
+                "严禁发明计划外事件号（不得出现列表中未列出的编号）。"
+                "场景数 2-6；全章 Σ dialogue_intents ≥ 2（无对白场景写空数组 []，不得省略字段）。")
+
     def _op_draft_guard(self, name: str):
         """Guard block keyed by the operation name (plan_START_END or chapter_N).
 
@@ -345,12 +361,18 @@ class CondensedPipeline:
         # （结构报错或评审打回）的草稿，若原样回放只会原地抛 QualityFailure。
         # 这里清空重生成，让骨架锁/校验器修复在"生成时"生效，而非事后回放。
         # 通过/待评审的草稿不会命中（最后一轮要么无错要么评审全过）。
+        # 12-13 P3 ch296 根修：原 guard 额外要求"restored issues 无 review_format 签名"，
+        # 但耗尽稿的末轮恰是 review_format churn（"passing review cannot have
+        # unresolved issues"同签名多轮）时该条款阻断 ② → 同合同回放 0 轮即停
+        # （calls=0 死锁，两次重启均 calls=0 halt）。耗尽判定（len(history)>=round_limit
+        # 且末轮无进展）本身即"不可续产"判据；活稿（len(history)<round_limit）
+        # 本就不命中 ②，该条款无安全增益，删。
         if (draft_path is not None and draft_path.exists() and restored_contract_same
-                and len(history) >= round_limit
-                and history and not any(
-                    isinstance(i, dict) and i.get("phase") == "review_format" for i in issues)):
+                and len(history) >= round_limit and history):
             last = history[-1]
-            last_ok = (not last.get("errors")) and (
+            # 12-13 P3 ch352 根修：unchanged_repair 耗尽轮（末轮记 issues，无 errors/review）
+            # 原 last_ok 漏判 → 重启 0 轮死锁。issues 非空 = 无进展，纳入 not-ok。
+            last_ok = (not last.get("errors")) and (not last.get("issues")) and (
                 (last.get("review") is None) or all(last["review"].get("checks", {}).values()))
             if not last_ok:
                 logger.warning("auto-resetting exhausted no-progress draft %s "
@@ -461,10 +483,23 @@ class CondensedPipeline:
                             "不得改变事件顺序与已确认的事实。\n\n【上一稿候选】\n" + dumps_compact(generation_view(candidate))
                             + skeleton_lock(candidate, chapter_num))
                     else:
+                        pre_repair_hash = digest(candidate)
                         repaired = self._repair_plan(candidate, issues, context) if kind == "规划" else None
                         candidate = repaired if repaired is not None else self._ask(self.generation, REPAIR.format(contract=contract,
                                                candidate=dumps_compact(generation_view(candidate)), issues=dumps_compact(issues),
                                                 guard=self._op_draft_guard(name)))
+                        # 12-13 P3 ch352 根修（unchanged_repair churn 族）：repair 返回字节不变候选
+                        # （LLM 未应用修复）时，原地重注入旧 issues 会每轮复现同一 review 拒因
+                        # （ch352 r4-r6 三连 no-op，7/7 耗尽）。升级：repair 无效（哈希不变）
+                        # → 携旧候选全新生成，让 LLM 重新组织，避免 no-op churn。
+                        if candidate is not None and kind != "规划" and digest(candidate) == pre_repair_hash:
+                            logger.info("repair no-op on %s: escalating to full regeneration", name)
+                            chapter_num = int(re.match(r"^chapter_(\d+)$", name or "").group(1)) if name and name.startswith("chapter_") else 0
+                            candidate = self._ask(self.generation, contract +
+                                "\n\n上一稿候选保留在下方。上一稿的问题：" + dumps_compact(issues) +
+                                "\n重新生成完整章节，必须解决上述所有问题；保留上一稿中正确的内容与事实，"
+                                "不得改变事件顺序与已确认的事实。\n\n【上一稿候选】\n" + dumps_compact(generation_view(candidate))
+                                + skeleton_lock(candidate, chapter_num))
                     if normalize:
                         candidate = normalize(candidate)
                     phase = "validation"
@@ -499,6 +534,16 @@ class CondensedPipeline:
                         previous_review = copy.deepcopy(review)
                         # Bind the synchronous response to its actual request, not a model's SHA transcription.
                         review["model_input_hash"] = review.get("input_hash")
+                        # 12-13 P3 ch327 根修：LLM 评审自矛盾（checks 全 true 但 issues 非空，违反
+                        # validate_review L520 不变量「passing review cannot have unresolved issues」）
+                        # 时 basic_pass 抛 ValueError → 走 review_format churn（temperature=0 每轮复现
+                        # 同一矛盾，ch327 8/8 耗尽；ch296 r3-r7 同签名族）。全 checks 通过时 issues 无
+                        # 任何失败 check 支撑 = 陈旧矛盾面，确定性清空后复验（同 correct_review_citations
+                        # 在原地修而非 LLM 重猜的设计面），不烧修复轮次。
+                        if (isinstance(review, dict) and isinstance(review.get("checks"), dict)
+                                and all(v is True for v in review["checks"].values()) and review.get("issues")):
+                            logger.info("review self-contradiction (all checks pass, %d stale issue(s)) on %s: dropping stale issues", len(review["issues"]), name)
+                            review["issues"] = []
                         review["input_hash"] = hashed
                         basic_pass = validate_review(review, hashed)
                         if basic_pass:
@@ -626,7 +671,7 @@ class CondensedPipeline:
                 if arc is not None and satisfaction.ensure_payoff_floor(value, arc):
                     logger.info("L1 backfilled payoff beat on chapter %s", chapter)
                 return render_brief(value)
-            contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter)
+            contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter) + self._draft_event_guard(plan)
             for planning_attempt in range(3):
                 try:
                     payload, review = self._checked(f"chapter_{chapter}", contract, context,
@@ -642,7 +687,7 @@ class CondensedPipeline:
                     plan = self._replan_chapter(chapter, saved["issues"])
                     context = self._context(plan["cast"])
                     context["plan"] = plan
-                    contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter)
+                    contract = DRAFT.format(context=dumps_compact(context)) + self._draft_guard(chapter) + self._draft_pov_guard(chapter) + self._draft_event_guard(plan)
             payload["plan"] = plan
             review["chapter_hash"] = digest(payload)
             self.store.commit(payload, review)
@@ -855,7 +900,7 @@ class CondensedPipeline:
         return leaf_hash
 
 
-def cmd_migrate_canon(store, source, output_root: Path) -> dict:
+def cmd_migrate_canon(store, source, output_root: Path, config=None) -> dict:
     """Metadata-level canon migration (提交 B): canon changed while N chapters
     are already committed. Runs on a bare ``Store`` — the ``CondensedPipeline``
     constructor would refuse first ("canon/config changed") — with the same
@@ -872,12 +917,12 @@ def cmd_migrate_canon(store, source, output_root: Path) -> dict:
         raise ValueError("no identity record; run cannot migrate an un-initialized project")
     if store.head() == 0:
         raise ValueError("migrate-canon requires committed chapters (head > 0); nothing to migrate")
-    if existing["config"] != asdict(ProductionConfig()):
+    if existing["config"] != asdict(config or ProductionConfig()):
         raise ValueError("production budgets changed; refusing canon migration (replicate the check at the pipeline constructor)")
     canon = load_canon(source)
     old_hash = existing["canon_hash"]
     new_hash = canon["hash"]
-    identity = {"schema": 1, "config": asdict(ProductionConfig()), "canon_hash": new_hash}
+    identity = {"schema": 1, "config": asdict(config or ProductionConfig()), "canon_hash": new_hash}
     snapshot = output_root / "audit" / "canon" / f"{old_hash}.json"
     old_canon_doc = json.loads((output_root / "canon.json").read_text(encoding="utf-8"))
     atomic_write(snapshot, dumps(old_canon_doc))
@@ -912,7 +957,8 @@ def cmd_unverify(store, output_root: Path, chapter: int, reason: str) -> dict:
 
 def cmd_redraft(store, output_root: Path, chapter: int, base_url: str,
                 api_key: str, model: str, max_rounds: int = 3, opts: dict | None = None,
-                spec=None, canon_style: str | None = None) -> dict:
+                spec=None, canon_style: str | None = None,
+                world_state: dict | None = None) -> dict:
     """--redraft (提交 D1): unverify + full re-expand + auto accept-check +
     mark-verified, with the R1 rollback strategy.
 
@@ -955,7 +1001,8 @@ def cmd_redraft(store, output_root: Path, chapter: int, base_url: str,
                                   initial_draft=None, max_rounds=max_rounds,
                                   temperature=(opts or {}).get("temperature"),
                                   reasoning_effort=(opts or {}).get("reasoning_effort"),
-                                  spec=spec, canon_style=canon_style, store=store)
+                                  spec=spec, canon_style=canon_style, store=store,
+                                  world_state=world_state)
     # Auto program acceptance + waiver rule.
     program_run(pkg, draft, out_path=report_path, spec=spec)
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -1036,6 +1083,9 @@ def main(argv=None):
                         help="archive: pack the on-disk chapter packages as-is (skip the re-export loop, verify_export still runs)")
     parser.add_argument("--redraft", action="store_true",
                         help="expand: unverify + full re-expand (no initial draft) + auto accept-check/mark-verified; old draft snapshotted, rollback on failure")
+    parser.add_argument("--world-state", type=Path,
+                        help="expand: optional chapter world-state JSON (P0 B1); renders a "
+                             "deterministic 硬约束 block into the expansion prompt")
     parser.add_argument("--regime", default=None,
                         help="archive: regime label written into the 交付清单 index (old/new canon regime boundary marker)")
     parser.add_argument("--switch-point", type=int, default=None,
@@ -1069,6 +1119,11 @@ def main(argv=None):
                 resolved = args.output / "audit" / "previous_failures" / f"{uuid.uuid4().hex}.json"
                 resolved.parent.mkdir(parents=True, exist_ok=True)
                 old_failure.rename(resolved)
+            # P3 批2 ch119 根修（12-13）：halted-refund 检查原先读循环内 worker meta，
+            # 但本行抢先覆写为 running → 退款永不触发（死代码），烧满 op 的 halt 章
+            # 每次重起 DRAFT 首次 request() 即 BudgetExceeded。改为先捕获上轮 worker
+            # 态再覆写，下方循环用 prev_worker 判定退款。
+            prev_worker = pipeline.store.metadata("worker") or {}
             pipeline.worker_state("running", pipeline.store.head() + 1)
             for chapter in range(1, pipeline.store.head() + 1):
                 directory = args.output / "expansion" / f"chapter_{chapter:04d}"
@@ -1084,8 +1139,7 @@ def main(argv=None):
                 # Refund the LLM-call budget if a prior run halted on this chapter
                 # (spent calls but never committed). A fresh attempt gets full
                 # allowance instead of immediately raising "budget exhausted".
-                worker = pipeline.store.metadata("worker") or {}
-                if worker.get("state") in ("halted", "invalidated") and worker.get("chapter") == chapter:
+                if prev_worker.get("state") in ("halted", "invalidated") and prev_worker.get("chapter") == chapter:
                     pipeline.store.reset_operation_budget(f"chapter_{chapter}")
                     pipeline.worker_state("running", chapter)
                 print(dumps({"event": "chapter_start", "chapter": chapter}), flush=True)
@@ -1206,16 +1260,21 @@ def main(argv=None):
                 result = cmd_redraft(pipeline.store, args.output, args.from_chapter,
                                       base_url, key, model,
                                       max_rounds=args.max_rounds, opts=opts,
-                                      spec=spec, canon_style=pipeline.canon.get("style"))
+                                      spec=spec, canon_style=pipeline.canon.get("style"),
+                                      world_state=(json.loads(args.world_state.read_text(encoding="utf-8"))
+                                                    if args.world_state is not None else None))
                 print(dumps(result), flush=True)
                 exit_code = 0 if result.get("redraft") == "stamped" else 1
             else:
+                ws_state = None
+                if args.world_state is not None:
+                    ws_state = json.loads(args.world_state.read_text(encoding="utf-8"))
                 summary = expand_until_range(pkg, base_url=base_url, api_key=key, model=model,
                                              initial_draft=args.prose, max_rounds=args.max_rounds,
                                              temperature=opts.get("temperature"),
                                              reasoning_effort=opts.get("reasoning_effort"),
                                              spec=spec, canon_style=pipeline.canon.get("style"),
-                                             store=pipeline.store)
+                                             store=pipeline.store, world_state=ws_state)
                 print(dumps(summary), flush=True)
                 exit_code = 0 if summary["pass"] else 1
         elif args.command == "mark-verified":
@@ -1257,7 +1316,7 @@ def main(argv=None):
             # raw Store and replicate the constructor's budget check.
             bare = Store(args.output)
             try:
-                result = cmd_migrate_canon(bare, args.source, args.output)
+                result = cmd_migrate_canon(bare, args.source, args.output, config=base_config)
             finally:
                 bare.close()
             print(dumps(result), flush=True)

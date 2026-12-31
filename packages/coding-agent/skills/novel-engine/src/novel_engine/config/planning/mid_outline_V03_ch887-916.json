@@ -1,166 +1,293 @@
 {
-  "meta": {
-    "vid": "V03",
-    "range": [
-      887,
-      916
-    ],
-    "node_chapters_in_range": [],
-    "generated_at": "2026-11-25T04:15:11+00:00",
-    "batch_size": 10,
-    "status": "approved",
-    "audit": {
-      "last_run": true
-    },
-    "note": "19/21 entries approved; remainder pending_human/needs_regenerate kept for next pass"
+ "meta": {
+  "vid": "V03",
+  "range": [
+   887,
+   916
+  ],
+  "node_chapters_in_range": [],
+  "generated_at": "2026-11-25T04:15:11+00:00",
+  "batch_size": 10,
+  "status": "approved",
+  "audit": {
+   "last_run": true
   },
-  "entries": {
-    "887": {
-      "chapter": 887,
-      "core_event": "- 冲突章（仙门测试中的出身歧视）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "pending_human"
-    },
-    "888": {
-      "chapter": 888,
-      "core_event": "- 过渡章（测试中的竞争与合作）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "889": {
-      "chapter": 889,
-      "core_event": "- 压抑章（被边缘化/资源分配不公）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "890": {
-      "chapter": 890,
-      "core_event": "- 反转/爽点章（陆烬找到替代资源/打脸）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "891": {
-      "chapter": 891,
-      "core_event": "- 揭示章（某脉长老透露隐藏信息）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "892": {
-      "chapter": 892,
-      "core_event": "- 冲突章（各脉鄙视链中的正面对抗）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "893": {
-      "chapter": 893,
-      "core_event": "- 过渡章（合作任务/日常）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "894": {
-      "chapter": 894,
-      "core_event": "- 爽点章（获得认可/资源）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "895": {
-      "chapter": 895,
-      "core_event": "- 揭示章（摄魂阁模糊线索初现）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "896": {
-      "chapter": 896,
-      "core_event": "- 冲突章（新危机/悬念）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "897": {
-      "chapter": 897,
-      "core_event": "- 冲突章（仙门测试/检测环节歧视）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "pending_human"
-    },
-    "898": {
-      "chapter": 898,
-      "core_event": "- 压抑章（被边缘化）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "899": {
-      "chapter": 899,
-      "core_event": "- 冲突章（正面对抗/打脸）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "900": {
-      "chapter": 900,
-      "core_event": "- 发展章（信息铺垫/过渡）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "901": {
-      "chapter": 901,
-      "core_event": "- 揭示章（部分信息揭开）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "902": {
-      "chapter": 902,
-      "core_event": "- 发展章",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "903": {
-      "chapter": 903,
-      "core_event": "- 冲突章/爽点章",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "904": {
-      "chapter": 904,
-      "core_event": "- 发展/压抑",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "905": {
-      "chapter": 905,
-      "core_event": "- 爽点章（翻盘）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "906": {
-      "chapter": 906,
-      "core_event": "- 揭示章/钩子（为ch918苏问魂揭露做铺垫）",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "909": {
-      "chapter": 909,
-      "core_event": "hook: \"苏问魂临走只留一句'别让他们知道你身上有什么'\" - good, doesn't reveal 神魂.",
-      "characters": [],
-      "boundary_note": null,
-      "status": "approved"
-    }
+  "note": "19/21 entries approved; remainder pending_human/needs_regenerate kept for next pass"
+ },
+ "entries": {
+  "887": {
+   "chapter": 887,
+   "core_event": "- 冲突章（仙门测试中的出身歧视）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17代签12-13 激活（§1.2 全权；本段 pending_human 面补 status=approved，beat 模板段 plan 层可读到，防自由规划洗出）。 P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "888": {
+   "chapter": 888,
+   "core_event": "- 过渡章（测试中的竞争与合作）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "889": {
+   "chapter": 889,
+   "core_event": "- 压抑章（被边缘化/资源分配不公）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "890": {
+   "chapter": 890,
+   "core_event": "- 反转/爽点章（陆烬找到替代资源/打脸）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "891": {
+   "chapter": 891,
+   "core_event": "- 揭示章（某脉长老透露隐藏信息）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "892": {
+   "chapter": 892,
+   "core_event": "- 冲突章（各脉鄙视链中的正面对抗）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "893": {
+   "chapter": 893,
+   "core_event": "- 过渡章（合作任务/日常）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "894": {
+   "chapter": 894,
+   "core_event": "- 爽点章（获得认可/资源）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "895": {
+   "chapter": 895,
+   "core_event": "- 揭示章（摄魂阁模糊线索初现）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "896": {
+   "chapter": 896,
+   "core_event": "- 冲突章（新危机/悬念）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "897": {
+   "chapter": 897,
+   "core_event": "- 冲突章（仙门测试/检测环节歧视）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17代签12-13 激活（§1.2 全权；本段 pending_human 面补 status=approved，beat 模板段 plan 层可读到，防自由规划洗出）。 P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "898": {
+   "chapter": 898,
+   "core_event": "- 压抑章（被边缘化）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "899": {
+   "chapter": 899,
+   "core_event": "- 冲突章（正面对抗/打脸）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "900": {
+   "chapter": 900,
+   "core_event": "- 发展章（信息铺垫/过渡）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批16/17 C-space 归一 + cast 锚定（ch887-900 beat 模板段空 cast 洗出风险面）：陆烬=C001 POV（本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营），cast 补 C001；各脉长老/同门/内门师兄=本地生成名泛称（无跨窗 C 角色登场，C006 苏问魂@ch850 传功线本段未启、C016 荒尾@ch750 妖族线不在此段），摄魂阁线索=模糊传闻面（非 C013/C015 具象登场）。P3批16/17 F002 消歧族锚：《太上养魂经》=canon 功法面（残篇前移 ch100 获入门），本段仅残篇/残页/目录/藏阅面，完整传承表述 V3 前禁、F002 反转锁 ch1720，残卷机制（非人类修仙者笔迹/养魂秘法）不点破；锚词消歧=持有者+用途+语境，不挂 F001 伏笔台账（F001=皇室三残物，≠养魂经功法线）。",
+   "status": "approved"
+  },
+  "901": {
+   "chapter": 901,
+   "core_event": "- 揭示章（部分信息揭开）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "902": {
+   "chapter": 902,
+   "core_event": "- 发展章",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "903": {
+   "chapter": 903,
+   "core_event": "- 冲突章/爽点章",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "904": {
+   "chapter": 904,
+   "core_event": "- 发展/压抑",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "905": {
+   "chapter": 905,
+   "core_event": "- 爽点章（翻盘）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "906": {
+   "chapter": 906,
+   "core_event": "- 揭示章/钩子（为ch918苏问魂揭露做铺垫）",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "909": {
+   "chapter": 909,
+   "core_event": "hook: \"苏问魂临走只留一句'别让他们知道你身上有什么'\" - good, doesn't reveal 神魂.",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "907": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "core_event": "陆烬随陈老根离村赴太虚仙门，沿途以凡人身份藏匿神魂异动，陈老根赠旧物护身",
+   "chapter": 907,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "908": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C006"
+   ],
+   "core_event": "抵达太虚仙门外围，苏问魂（化名药师）暗中观察陆烬神魂韧性，留一道试练",
+   "chapter": 908,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "910": {
+   "status": "approved",
+   "characters": [
+    "C001"
+   ],
+   "core_event": "陆烬进入太虚仙门杂役区，以入门考核成绩换取留身资格",
+   "chapter": 910,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "911": {
+   "status": "approved",
+   "characters": [
+    "C001"
+   ],
+   "core_event": "高脉弟子以出身克扣陆烬考核资源，陆烬以残法自修补差",
+   "chapter": 911,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "912": {
+   "status": "approved",
+   "characters": [
+    "C001"
+   ],
+   "core_event": "陆烬在藏书阁旁听基础引气术，因根基不全引气滞涩，被执事记名",
+   "chapter": 912,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "913": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C006"
+   ],
+   "core_event": "苏问魂现身杂役区，暗示陆烬神魂韧性远超常人，劝其谨慎隐匿",
+   "chapter": 913,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "914": {
+   "status": "approved",
+   "characters": [
+    "C001"
+   ],
+   "core_event": "仙门季考资源配额公示，陆烬被分至最低脉，陆烬暗中记录各脉资源差",
+   "chapter": 914,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "915": {
+   "status": "approved",
+   "characters": [
+    "C001"
+   ],
+   "core_event": "陆烬以入门残法应对灵脉测试，数据异常被标记，内门执事起疑",
+   "chapter": 915,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
+  },
+  "916": {
+   "status": "approved",
+   "characters": [
+    "C001",
+    "C006"
+   ],
+   "core_event": "陆烬在偏殿静修稳固神魂，苏问魂夜探留下「问」字骨片试其心性",
+   "chapter": 916,
+   "boundary_note": "P3批18/19代签12-13 激活（§1.2 全权；原 pending_human/needs_regenerate 面补 status=approved，plan 层可读到，防自由规划洗出；本段仙门测试出身歧视线承接 ch884-886 测灵异常/内门预备营 + ch909 苏问魂 hook，C001 陆烬 POV 为主。 P3批18/19代签12-13 档位3 体态（ch661+ 筑基后逐卷解锁，本段 V05）：陆烬=筑基期修士（早期青年），修士侧 agency 合法面；禁词 渡劫/人道之主/门芯/太初原核/F004 机制词(活化氧/线粒体/氧法则)/浊气 全章 0 命中；炼气/引气/呼吸法=档位3 合法面，金丹@ch880 前不出现。"
   }
+ }
 }

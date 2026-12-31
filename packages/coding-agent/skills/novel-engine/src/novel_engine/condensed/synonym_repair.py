@@ -39,7 +39,7 @@ _STAGE1_SYNONYMS: dict[str, str] = {
     "吐纳": "呼吸吐息", "灵力运转": "气息流转", "周天": "周身流转",
     "丹田": "小腹", "气机": "气息", "余波": "余响", "排异": "排斥",
     "同频": "气息相合", "调息": "调匀呼吸", "潮气": "潮湿的气息",
-    "浊气": "浑浊的气息", "巨大存在": "庞然之物",
+    "浊气": "瘴雾", "巨大存在": "庞然之物",
     "神魂残留": "残存的气息", "门芯": "门轴", "沉睡之物": "沉睡的东西",
     "异界神魂": "异世的气息", "阴阳裂隙": "两界之间的裂隙",
     "沉碳界法则": "沉碳界的规矩", "沉碳界": "沉碳界", "异界": "异世",
@@ -117,12 +117,25 @@ def _suggest_substitute(token: str, stage: int, context: str = "") -> str | None
                 "max_tokens": 20, "temperature": 0.2}
         if opts.get("reasoning_effort"):
             body["reasoning_effort"] = opts["reasoning_effort"]
-        with httpx.Client(timeout=30) as c:
-            r = c.post(f"{base_url.rstrip('/')}/v1/chat/completions",
-                       headers={"Authorization": f"Bearer {api_key}"}, json=body)
-            r.raise_for_status()
-            out = r.json()["choices"][0]["message"]["content"].strip().strip('"“”\'')
-            # Sanitize: must be short, not equal to the token, no forbidden sub-words.
+        # 12-30 代理面根修：显式传 proxy 不经 env 读取（同 expand_run，API 境外节点走 7897 代理）
+        import os as _os
+        _proxy = _os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
+        _url = f"{base_url.rstrip('/')}/v1/chat/completions"
+        _hdrs = {"Authorization": f"Bearer {api_key}"}
+        try:
+            if _proxy:
+                with httpx.Client(proxy=_proxy, timeout=30) as c:
+                    r = c.post(_url, headers=_hdrs, json=body)
+                    r.raise_for_status()
+                    out = r.json()["choices"][0]["message"]["content"].strip().strip('"“”\'')
+            else:
+                raise Exception("no proxy configured")
+        except Exception:
+            with httpx.Client(timeout=30) as c:
+                r = c.post(_url, headers=_hdrs, json=body)
+                r.raise_for_status()
+                out = r.json()["choices"][0]["message"]["content"].strip().strip('"“”\'')
+        # Sanitize: must be short, not equal to the token, no forbidden sub-words.
             if not out or out == token or len(out) > 12:
                 return None
             return out

@@ -9,7 +9,7 @@ import argparse
 import hashlib
 import json
 import os
-import sys
+from typing import Any
 import uuid
 from pathlib import Path
 
@@ -270,10 +270,26 @@ def _llm(base_url: str, api_key: str, model: str, messages: list[dict],
                   "max_tokens": max_tokens, "temperature": temperature}
     if reasoning_effort:
         body["reasoning_effort"] = reasoning_effort
-    with httpx.Client(timeout=httpx.Timeout(connect=15, read=300, write=30, pool=30)) as c:
-        r = c.post(url, headers={"Authorization": f"Bearer {api_key}"}, json=body)
-        r.raise_for_status()
-        payload = r.json()
+    # 12-30 代理面根修：显式传 proxy 不经 env 读取（API 境外节点必须经 7897 代理，
+    # httpx 默认读 env 的 HTTP_PROXY 在 Windows WinINET 继承面时通时不通 → 抽风族）。
+    # NOVEL_PROXY 可覆盖（bat 面 set 默认 7897）；设为空串=走直连 fallback 面。
+    import os as _os
+    _proxy = _os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
+    _to = httpx.Timeout(connect=15, read=300, write=30, pool=30)
+    # 代理优先（API 境外节点直连拒接），代理失败/不可用 fallback 直连（API 偶尔直连通）
+    try:
+        if _proxy:
+            with httpx.Client(proxy=_proxy, timeout=_to) as c:
+                r = c.post(url, headers={"Authorization": f"Bearer {api_key}"}, json=body)
+                r.raise_for_status()
+                payload = r.json()
+        else:
+            raise Exception("no proxy configured")
+    except Exception:
+        with httpx.Client(timeout=_to) as c:
+            r = c.post(url, headers={"Authorization": f"Bearer {api_key}"}, json=body)
+            r.raise_for_status()
+            payload = r.json()
     content = payload["choices"][0]["message"]["content"]
     usage = payload.get("usage") or {}
     if not usage.get("total_tokens"):
@@ -290,6 +306,46 @@ def _llm(base_url: str, api_key: str, model: str, messages: list[dict],
         usage["usage_estimated"] = False
     return content, usage
 
+_WORLD_STATE_TEMPLATE = (
+    "【本章节点状态（硬约束，违反=BLOCK）】\n"
+    "- 门窗：{doors}\n"
+    "- 道具归属：{props}\n"
+    "- 角色已知信息：{knowledge}\n"
+    "- 时间钟：{clock}\n"
+    "- 本章必须兑现/禁止：{obligations}\n"
+    "- 符号/记号系统：{symbols}"
+)
+
+
+def _fmt_state_value(v: Any) -> str:
+    """Deterministic dict->text for one world-state section value (P0 B1)."""
+    if v is None or v == "":
+        return "（未提供）"
+    if isinstance(v, dict):
+        parts = []
+        for k, val in v.items():
+            val_s = json.dumps(val, ensure_ascii=False) if isinstance(val, (dict, list)) else str(val)
+            parts.append(f"{k}={val_s}")
+        return "；".join(parts) or "（未提供）"
+    if isinstance(v, list):
+        return "、".join(str(x) for x in v) or "（未提供）"
+    return str(v).strip() or "（未提供）"
+
+
+def render_world_state_block(state: dict | None) -> str:
+    """Deterministic dict->text rendering of a chapter world-state snapshot for
+    EXPANSION prompt injection (P0 B1). No LLM; same dict -> same bytes.
+    Absent/None state yields "" (zero regression: prompt bytes unchanged)."""
+    if not state:
+        return ""
+    return _WORLD_STATE_TEMPLATE.format(
+        doors=_fmt_state_value(state.get("doors")),
+        props=_fmt_state_value(state.get("props")),
+        knowledge=_fmt_state_value(state.get("knowledge")),
+        clock=_fmt_state_value(state.get("clock")),
+        obligations=_fmt_state_value(state.get("obligations")),
+        symbols=_fmt_state_value(state.get("symbols")),
+    )
 
 def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                        initial_draft: Path | None = None, max_rounds: int = 5,
@@ -297,7 +353,8 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
                        temperature: float | None = None,
                        reasoning_effort: str | None = None,
                        trace_id: str | None = None, spec: dict | None = None,
-                       canon_style: str | None = None, store=None) -> dict:
+                       canon_style: str | None = None, store=None,
+                       world_state: dict | None = None) -> dict:
     card = load_card(package)
     manifest = load_manifest(package)
     lo, hi = manifest.get("expanded_range", [4000, 5000])
@@ -329,6 +386,13 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
     prompt_text = (package / "扩写提示词.md").read_text(encoding="utf-8")
     cut = prompt_text.find("## 全书设定.md")
     materials = prompt_text[cut:] if cut != -1 else ""
+    # P0 B1: deterministic chapter world-state injection (hard constraints).
+    # Appended after the canon锚点 materials (materials sit at the prompt tail);
+    # empty when world_state is None -> prompt bytes byte-identical to the
+    # pre-B1 path (regression-safe; asserted in tests).
+    world_block = render_world_state_block(world_state)
+    if world_block:
+        prompt_text += "\n" + world_block
 
     if initial_draft:
         raw = initial_draft.read_text(encoding="utf-8-sig")
@@ -468,6 +532,7 @@ def expand_until_range(package: Path, base_url: str, api_key: str, model: str,
         "final_han": han_count(final_prose),
         "final_draft": str(final_path),
         "trace_id": trace_id,
+        "world_state_injected": world_state is not None,
         "total_expansion_tokens": total_expansion_tokens,
     }
     # Reflect the trimmed deliverable in the pass flag (a trim can clear a
@@ -612,7 +677,9 @@ def main(argv=None) -> int:
     parser.add_argument("--package", type=Path, required=True, help="expansion package directory")
     parser.add_argument("--draft", type=Path, help="optional initial draft; omit to call the full expansion prompt")
     parser.add_argument("--max-rounds", type=int, default=5)
-    parser.add_argument("--json", action="store_true", help="print JSON summary")
+    parser.add_argument("--world-state", type=Path,
+                       help="optional chapter world-state JSON (P0 B1); injects a "
+                            "deterministic 硬约束 block into the expansion prompt")
     args = parser.parse_args(argv)
 
     from .providers import load_provider_full
@@ -621,11 +688,15 @@ def main(argv=None) -> int:
     if not api_key:
         print(f"missing env var {api_key_env}", file=sys.stderr)
         return 2
+    ws_state = None
+    if args.world_state is not None:
+        ws_state = json.loads(args.world_state.read_text(encoding="utf-8"))
     summary = expand_until_range(args.package, base_url=base_url, api_key=api_key,
                                  model=model, initial_draft=args.draft,
                                  max_rounds=args.max_rounds,
                                  temperature=opts.get("temperature"),
-                                 reasoning_effort=opts.get("reasoning_effort"))
+                                 reasoning_effort=opts.get("reasoning_effort"),
+                                 world_state=ws_state)
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:

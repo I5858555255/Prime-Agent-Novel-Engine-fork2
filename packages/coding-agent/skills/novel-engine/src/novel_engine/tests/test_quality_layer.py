@@ -264,26 +264,45 @@ def test_knob_determinism_stage(tmp_path):
 
 def test_select_knobs_for_volume_regime_aware(tmp_path):
     """select_knobs_for_volume emits one knob set per regime a volume spans:
-    a volume crossing 317/653/988 yields len(regimes)+1 distinct sets, each
-    scoped to its own sub_range + stage, so a knob never applies across two
-    forbidden-term regimes. No-current-data-crosses (the spec's own note):
-    this is a guard against future re-cuts, exercised by a synthetic volume."""
+    a volume crossing concept-unlock boundaries 317/653 yields len(regimes)+1
+    sets, each scoped to its own sub_range + stage, so a knob never applies
+    across two forbidden-term regimes. No-current-data-crosses (the spec's own
+    note): this is a guard against future re-cuts, exercised by a synthetic
+    volume. P1 cutover (12-10): the stage 1->2 boundary moved 316->99
+    (STAGE1_MAX); a stage-mixing volume ([26,317]) is asserted to still
+    yield distinct knob sets."""
     from novel_engine.condensed.volume_knobs import select_knobs_for_volume
     config = load_quality_config()
     stage1 = config["knob_sets"][0]["knob_set"]
     stage2 = config["knob_sets"][1]["knob_set"]
-    # [300,700] crosses 317 (stage 1->2) and 653 (stays stage 2): 3 regimes.
+    # P1 cutover (12-10): STAGE1_MAX 316->99 moved the stage 1->2 boundary to
+    # ch99. The [300,700] straddler still splits on the unchanged concept-
+    # unlock boundaries 317/653 into 3 regimes, but every segment's first
+    # chapter now exceeds 99 -> all stage 2. The regime STRUCTURE (3 segments,
+    # exact sub_ranges) is the property under test; stage values follow the
+    # new boundary.
     straddler = {"id": "VS", "title": "straddle", "chapter_range": [300, 700],
                  "climax_chapter": 700}
     emitted = select_knobs_for_volume(straddler)
     assert len(emitted) == 3
     (ks0, rat0, seg0), (ks1, rat1, seg1), (ks2, rat2, seg2) = emitted
-    # Segment stages by FIRST chapter: [300,316]->stage 1; [317,652]->stage 2;
-    # [653,700]->stage 2. A boundary chapter begins the next regime.
-    assert rat0["stage"] == 1 and ks0 == stage1
+    # Segment stages by FIRST chapter (P1: STAGE1_MAX=99 -> 300/317/653 all >99 = stage 2).
+    assert rat0["stage"] == 2 and ks0 == stage2
     assert rat1["stage"] == 2 and ks1 == stage2
     assert rat2["stage"] == 2 and ks2 == stage2
     assert seg0 == [300, 316] and seg1 == [317, 652] and seg2 == [653, 700]
+    # Stage-mixing guard: a volume crossing the NEW stage boundary 99/100 AND a
+    # concept-unlock boundary (317) yields 2 distinct knob sets (stage 1 then 2).
+    # [26,317] splits on 317 -> [26,316] (first ch 26 <=99 -> stage 1) +
+    # [317,317] (first ch 317 >99 -> stage 2).
+    mix = {"id": "VM", "title": "stage-mix", "chapter_range": [26, 317],
+           "climax_chapter": 317}
+    mix_emitted = select_knobs_for_volume(mix)
+    assert len(mix_emitted) == 2
+    (mks0, mrat0, mseg0), (mks1, mrat1, mseg1) = mix_emitted
+    assert mseg0 == [26, 316] and mseg1 == [317, 317]
+    assert mrat0["stage"] == 1 and mks0 == stage1
+    assert mrat1["stage"] == 2 and mks1 == stage2
     # A single-regime volume yields exactly one set + one segment. [318,652]
     # contains no concept-unlock boundary (653>652, 317<318) -> one regime.
     single = {"id": "V1", "title": "single", "chapter_range": [318, 652],
@@ -923,7 +942,9 @@ def test_expand_run_quota_guard(tmp_path, monkeypatch):
     """The expand branch's budget_guard_configured halts cleanly on a quota
     breach (the round-2 mystery-freeze class) instead of firing the LLM. The
     guard is pure-read over the `usage` table; a synthetic over-cap row makes
-    it return halt=True."""
+    it return halt=True. Cap-aware: token_cap=0 means "no limit" (12-09: the
+    user set no token cap; the real quota is call-count, enforced by the API),
+    so the halt path only exists when a positive cap is configured."""
     store = Store(tmp_path / "store_quota")
     db = store.db
     # A synthetic usage row that puts the month well over the token cap.
@@ -931,15 +952,21 @@ def test_expand_run_quota_guard(tmp_path, monkeypatch):
     from datetime import datetime, timezone
     this_month = datetime.now(timezone.utc).strftime("%Y-%m")
     db.execute("INSERT INTO usage(run_id,total_tokens,reported_requests,captured_at) VALUES(?,?,?,?)",
-               ("quota-probe", cap + 1, 1, f"{this_month}-01T00:00:00+00:00"))
+               ("quota-probe", max(cap, 1) + 1, 1, f"{this_month}-01T00:00:00+00:00"))
     guard = _observability_mod.budget_guard_configured(db)
-    assert guard["halt"] is True
-    assert guard["reason"] == "quota"
-    # The raise-form contract (spec: "raises QuotaExceeded -> clean 'quota'
-    # halt"): budget_guard_raises on the same over-cap store raises.
-    with pytest.raises(_observability_mod.QuotaExceeded) as excinfo:
-        _observability_mod.budget_guard_raises_configured(db)
-    assert excinfo.value.guard["halt"] is True
+    if cap:
+        assert guard["halt"] is True
+        assert guard["reason"] == "quota"
+        # The raise-form contract (spec: "raises QuotaExceeded -> clean
+        # 'quota' halt"): budget_guard_raises on the same over-cap store raises.
+        with pytest.raises(_observability_mod.QuotaExceeded) as excinfo:
+            _observability_mod.budget_guard_raises_configured(db)
+        assert excinfo.value.guard["halt"] is True
+    else:
+        # No cap configured: usage still recorded, guard never halts.
+        assert guard["halt"] is False
+        assert guard["used"] >= 2
+        assert _observability_mod.budget_guard_raises_configured(db)["halt"] is False
     # A clean store (no over-cap usage) does not halt or raise.
     store2 = Store(tmp_path / "store_quota_ok")
     guard_ok = _observability_mod.budget_guard_configured(store2.db)

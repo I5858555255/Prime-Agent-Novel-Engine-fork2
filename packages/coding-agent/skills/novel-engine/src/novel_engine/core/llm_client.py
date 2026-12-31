@@ -600,6 +600,11 @@ class LLMClient:
         )
 
     def _get_client(self, timeout: Optional[int] = None) -> httpx.Client:
+        # 12-30 代理面根修：显式传 NOVEL_PROXY（默认 7897，bat 面 set 可覆盖）不经 env 代理
+        # 变量读取（Windows WinINET 继承 HTTP_PROXY 时通时不通 → InvalidURL/ConnectError 抽风族）。
+        # proxy=None=直连（NOVEL_PROXY 设为空串时）；proxy 构造失败/连接失败走调用方重试面。
+        import os
+        proxy = os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
         # 若指定了覆盖超时，则为该次调用创建临时 client，不缓存
         if timeout is not None and timeout != self.timeout:
             headers = {"Content-Type": "application/json"}
@@ -609,6 +614,7 @@ class LLMClient:
                 base_url=self.api_base,
                 headers=headers,
                 timeout=timeout,
+                proxy=proxy,
             )
         client = getattr(self._local, "client", None)
         if client is None:
@@ -619,6 +625,7 @@ class LLMClient:
                 base_url=self.api_base,
                 headers=headers,
                 timeout=self.timeout,
+                proxy=proxy,
             )
             self._local.client = client
         return client
@@ -1001,11 +1008,15 @@ class LLMClient:
                 headers = {"Content-Type": "application/json"}
                 if self.api_key:
                     headers["Authorization"] = f"Bearer {self.api_key}"
+                # 12-30 代理面根修：同 _get_client，显式传 proxy 不经 env 读取
+                import os
+                proxy = os.environ.get("NOVEL_PROXY", "http://127.0.0.1:7897") or None
                 client = httpx.Client(
                     base_url=self.api_base, headers=headers,
                     timeout=httpx.Timeout(connect=key[0], read=key[1], write=key[2], pool=key[3]),
                     limits=httpx.Limits(max_connections=16, max_keepalive_connections=8,
-                                       keepalive_expiry=60))
+                                       keepalive_expiry=60),
+                    proxy=proxy)
                 self._shared_clients[key] = client
             return client
 

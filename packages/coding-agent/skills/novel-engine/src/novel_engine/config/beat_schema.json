@@ -1,0 +1,40 @@
+{
+  "$schema_note": "P0 B4：卷大纲 beat 树节点 schema（v4 千万字长管线 P-1 产卷大纲时消费）。本阶段只落 schema + 校验函数 validate_beats()，不接 expand_run。",
+  "required": ["beat_id", "chapter", "event", "info_delta"],
+  "fields": {
+    "beat_id": {
+      "type": "string",
+      "required": true,
+      "non_empty": true,
+      "desc": "beat 唯一编号（如 CH3-E2-B1）"
+    },
+    "chapter": {
+      "type": "int",
+      "required": true,
+      "min": 1,
+      "desc": "所属章号"
+    },
+    "event": {
+      "type": "string",
+      "required": true,
+      "non_empty": true,
+      "desc": "beat 事件一句话"
+    },
+    "info_delta": {
+      "type": "string",
+      "required": true,
+      "non_empty": true,
+      "desc": "该 beat 读者/角色获得的新信息增量（必填非空；校验缺省即 raise）"
+    },
+    "promises": {
+      "type": "array<string>",
+      "required": false,
+      "desc": "本 beat 对读者下的承诺（可兑现钩子）"
+    },
+    "callbacks": {
+      "type": "array<string>",
+      "required": false,
+      "desc": "本 beat 兑现/回收的既有承诺或伏笔编号"
+    }
+  }
+}

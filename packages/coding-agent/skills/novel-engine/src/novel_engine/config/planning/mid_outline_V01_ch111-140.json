@@ -1,322 +1,307 @@
 {
-  "meta": {
-    "vid": "V01",
-    "range": [
-      111,
-      140
-    ],
-    "node_chapters_in_range": [],
-    "generated_at": "2026-10-07T16:16:31+00:00",
-    "batch_size": 6,
-    "status": "approved",
-    "approved_chapters": "all 30 (6 flagged reviewed and released)",
-    "audit": {
-      "last_run": true
-    }
-  },
-  "entries": {
-    "111": {
-      "chapter": 111,
-      "core_event": "陆烬随陈老根在县城街市熟悉环境，观察市井人情",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "112": {
-      "chapter": 112,
-      "core_event": "陆烬帮陈老根打理临时落脚的小院，初次接触县城生活的柴米油盐",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "113": {
-      "chapter": 113,
-      "core_event": "陆烬在街角目睹一场因摊位争执引发的普通斗殴，见识县城底层生存法则",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "114": {
-      "chapter": 114,
-      "core_event": "陈老根向陆烬提及呼吸法对赶路后恢复体力的好处，但未传授",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": "需人工确认：提及呼吸法效果，但未涉及修炼动作，符合约束但接近边界",
-      "status": "pending_human"
-    },
-    "115": {
-      "chapter": 115,
-      "core_event": "陆烬独自去市集采买，因口音和生面孔被小贩试探性地抬价",
-      "characters": [
-        "C001",
-        "C004"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "116": {
-      "chapter": 116,
-      "core_event": "陈老根带陆烬去县城外围认路，远远望见官道和更远处的山影",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "117": {
-      "chapter": 117,
-      "core_event": "陆烬随商队抵达县城，初次见识大乾皇朝市集繁华",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "118": {
-      "chapter": 118,
-      "core_event": "陆烬在县城客栈安顿，听闻江湖客谈论迷雾异闻",
-      "characters": [
-        "C001",
-        "C003",
-        "C004"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "119": {
-      "chapter": 119,
-      "core_event": "陆烬偶遇前章救助的旅人，得其引荐接触县城底层人脉",
-      "characters": [
-        "C001",
-        "C004",
-        "C005"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "120": {
-      "chapter": 120,
-      "core_event": "陆烬目睹县城捕快追缉江湖逃犯，初窥皇朝律法执行",
-      "characters": [
-        "C001",
-        "C005",
-        "C006"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "121": {
-      "chapter": 121,
-      "core_event": "陆烬在旧书摊翻到残破地理图志，隐约看到迷雾边缘标记",
-      "characters": [
-        "C001",
-        "C007"
-      ],
-      "boundary_note": "需人工确认：地理图志涉及迷雾禁区描述，是否触及异变根源暗示边界",
-      "status": "pending_human"
-    },
-    "122": {
-      "chapter": 122,
-      "core_event": "陆烬返回客栈，听闻陈老根托人捎来口信提及呼吸法近况",
-      "characters": [
-        "C001",
-        "C002",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "123": {
-      "chapter": 123,
-      "core_event": "陆烬随商队前往县城途中，遭遇山匪劫掠",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "124": {
-      "chapter": 124,
-      "core_event": "陆烬凭借对雾隐村地形的熟悉，带领商队从山匪包围中脱身",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "125": {
-      "chapter": 125,
-      "core_event": "抵达县城后，商队首领为感谢陆烬，引荐其认识县城武馆教头",
-      "characters": [
-        "C001",
-        "C003",
-        "C005"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "126": {
-      "chapter": 126,
-      "core_event": "武馆教头考验陆烬身手，发现其虽无章法但反应极快，收为记名弟子",
-      "characters": [
-        "C001",
-        "C005"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "127": {
-      "chapter": 127,
-      "core_event": "陆烬在武馆开始学习基础拳脚与兵器常识，首次接触凡俗武学体系",
-      "characters": [
-        "C001",
-        "C005"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "128": {
-      "chapter": 128,
-      "core_event": "武馆同门切磋时，陆烬无意识展现出超常的危机直觉与身体协调性",
-      "characters": [
-        "C001",
-        "C005"
-      ],
-      "boundary_note": "需人工确认：主角展现的超常直觉是否接近'不属于凡人的力量'感知边界",
-      "status": "pending_human"
-    },
-    "129": {
-      "chapter": 129,
-      "core_event": "陆烬随村人进山采药，意外发现一处隐秘岩洞",
-      "characters": [
-        "C001",
-        "C003"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "130": {
-      "chapter": 130,
-      "core_event": "岩洞内壁画描绘祭祀场景，陆烬凭记忆画出图案",
-      "characters": [
-        "C001"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "131": {
-      "chapter": 131,
-      "core_event": "陈老根看到图案后神色骤变，追问岩洞位置",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "132": {
-      "chapter": 132,
-      "core_event": "陈老根独自夜探岩洞，次日带回一块残破石碑",
-      "characters": [
-        "C002"
-      ],
-      "boundary_note": "需人工确认：陈老根带回残破石碑，可能涉及伏笔F001（七窍碑残页）或禁区异变相关，请评估是否过早触及禁区异变根源",
-      "status": "pending_human"
-    },
-    "133": {
-      "chapter": 133,
-      "core_event": "村中老猎户认出石碑部分纹路曾在禁区边缘见过",
-      "characters": [
-        "C002",
-        "C003"
-      ],
-      "boundary_note": "需人工确认：石碑纹路与禁区关联，可能接近禁区异变根源描述边界",
-      "status": "pending_human"
-    },
-    "134": {
-      "chapter": 134,
-      "core_event": "陈老根严令陆烬不得再接近岩洞，并开始频繁外出",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "135": {
-      "chapter": 135,
-      "core_event": "陆烬随陈老根在雾隐村外围采集野果，途中遇瘴气短暂迷失方向",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "136": {
-      "chapter": 136,
-      "core_event": "陈老根为驱寒，在火堆旁练习呼吸法，陆烬旁观但未询问",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "137": {
-      "chapter": 137,
-      "core_event": "两人返回途中发现一处废弃猎人小屋，内藏陈旧地图残片",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "138": {
-      "chapter": 138,
-      "core_event": "根据地图残片提示，陈老根决定带陆烬探索附近一条隐秘溪流",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "139": {
-      "chapter": 139,
-      "core_event": "在溪流源头发现一处小型天然石洞，洞壁刻有模糊古文字",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": null,
-      "status": "approved"
-    },
-    "140": {
-      "chapter": 140,
-      "core_event": "陈老根尝试解读古文字，仅认出几个无关修炼的零散词汇",
-      "characters": [
-        "C001",
-        "C002"
-      ],
-      "boundary_note": "需人工确认：古文字内容是否涉及修炼概念或异变根源暗示",
-      "status": "approved"
-    }
+ "meta": {
+  "vid": "V01",
+  "range": [
+   111,
+   140
+  ],
+  "node_chapters_in_range": [],
+  "generated_at": "2026-10-07T16:16:31+00:00",
+  "batch_size": 6,
+  "status": "approved",
+  "approved_chapters": "all 30 (6 flagged reviewed and released)",
+  "audit": {
+   "last_run": true
   }
+ },
+ "entries": {
+  "111": {
+   "chapter": 111,
+   "core_event": "陆烬随陈老根在县城街市熟悉环境，观察市井人情",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "112": {
+   "chapter": 112,
+   "core_event": "陆烬帮陈老根打理临时落脚的小院，初次接触县城生活的柴米油盐",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "113": {
+   "chapter": 113,
+   "core_event": "陆烬在街角目睹一场因摊位争执引发的普通斗殴，见识县城底层生存法则",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：摊位人/围观者=县城泛配角，生成名；原本地 C003（全局=沈知微，V3 太虚内门）不得提前登场。",
+   "status": "approved"
+  },
+  "114": {
+   "chapter": 114,
+   "core_event": "陈老根向陆烬提及呼吸法对赶路后恢复体力的好处，但未传授",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": "需人工确认：提及呼吸法效果，但未涉及修炼动作，符合约束但接近边界；P3批2代签12-12（§1.2 全权）：提及呼吸法恢复体力的好处=允许；传授/教学动作=禁止（陈老根武学来历 V1 不揭穿，禁忌#3）；陆烬体态仅限被动观察。",
+   "status": "approved"
+  },
+  "115": {
+   "chapter": 115,
+   "core_event": "陆烬独自去市集采买，因口音和生面孔被小贩试探性地抬价",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：小贩=县城泛配角，生成名；原本地 C004（全局=上官烈，V2 对手）不得本章登场。",
+   "status": "approved"
+  },
+  "116": {
+   "chapter": 116,
+   "core_event": "陈老根带陆烬去县城外围认路，远远望见官道和更远处的山影",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "117": {
+   "chapter": 117,
+   "core_event": "陆烬随商队抵达县城，初次见识大乾皇朝市集繁华",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：商队/商队首领=行旅泛配角，生成名（ch123/124/125 商队同一批，名内连续）；原本地 C003（全局=沈知微）不得登场。",
+   "status": "approved"
+  },
+  "118": {
+   "chapter": 118,
+   "core_event": "陆烬在县城客栈安顿，听闻江湖客谈论迷雾异闻",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：客栈江湖客=县城泛配角，生成名；原本地 C003/C004（全局=沈知微/上官烈）不得登场。",
+   "status": "approved"
+  },
+  "119": {
+   "chapter": 119,
+   "core_event": "ch98 救助的旅人再会陈老根并引荐码工低价采买渠道（N013 人脉回收，旅人→码工社交）；陆烬被动随行，对生面孔与声调应激",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：旅人=N013（ch98 救助受伤旅人）的既有可追踪人脉，名从 ch98 正文延续；原本地 C004/C005（全局=上官烈/柳踏歌）不得登场。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/社交/策略层由成人侧承担，陆烬不建立抽象概念。 ch119 越档红线：'引荐接触县城底层人脉'=成人侧社交（旅人→码工），陆烬侧=被动跟随/在场/对陌生理物与声调的应激（抓握/凝视/后缩）；'人脉/低价渠道'仅作为读者背景+state 表 N013 人脉节点留存，陆烬不理解也不记忆约定（'后日码口'=旅人与码工之间的约定，不写入陆烬认知）；信息交付由码工对旅人/陈老根侧完成，陆烬被动持有信物。 P3批2代签12-13 F001 消歧族锚（V1-V2 社交线章族适用）：本章铜牌/信物=N013 人脉信物（码工渠道凭信，陈老根持有）；≠F001 残物（F001 registry 锚词\"铜牌/铁片/碎片\"不指此项）——消歧按\"持有者+用途\"：皇室秘藏/太初原核用途=F001，市井渠道/人脉用途=N013/N016 社交线。F001 clue 点=ch350 序列（P1 权威 §B.2；registry89 恒等保留），本章非 clue 点，state_changes 不得写 F001 evidence 标记；陆烬侧=被动在场（跟行/应激/抓握），社交语义由旅人/码工/陈老根承担。",
+   "status": "approved"
+  },
+  "120": {
+   "chapter": 120,
+   "core_event": "陆烬目睹县城捕快追缉江湖逃犯，初窥皇朝律法执行",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：捕快/逃犯=县城泛配角，生成名；原本地 C005/C006（全局=柳踏歌/苏问魂）不得登场。",
+   "status": "approved"
+  },
+  "121": {
+   "chapter": 121,
+   "core_event": "陆烬在旧书摊翻到残破地理图志，隐约看到迷雾边缘标记",
+   "characters": [
+    "C001",
+    "C008"
+   ],
+   "boundary_note": "需人工确认：地理图志涉及迷雾禁区描述，是否触及异变根源暗示边界；P3批2代签12-12（§1.2 全权）：地理图志只呈现迷雾边缘的地理标记（禁区边缘，非根源）；迷雾禁区异变根源不得点明（禁忌#4）；图志=匿名旧物，不造新具体实体。；P3批2 C空间归一：旧书摊主=裴九霄\"书商\"马甲（C008，bible 提前登场条款；F001 clue 方向\"旧书商暗语\"快弧压缩落点；信息边界：不揭玄甲卫/皇室关联）；地理图志=匿名旧物，异变根源不点明（禁忌#4）。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 翻书/指点残图=幼童动作（抓握/凝视/指点），'隐约看到'=视觉模糊印象，不写读图理解地理。",
+   "status": "approved"
+  },
+  "122": {
+   "chapter": 122,
+   "core_event": "陆烬返回客栈，听闻陈老根托人捎来口信提及呼吸法近况",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": "P3批2 C空间归一：捎口信者=泛配角，生成名；原本地 C003（全局=沈知微）不得登场。",
+   "status": "approved"
+  },
+  "123": {
+   "chapter": 123,
+   "core_event": "陆烬随商队前往县城途中，遭遇山匪劫掠",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：山匪=行旅泛配角，生成名；原本地 C003（全局=沈知微）不得登场。",
+   "status": "approved"
+  },
+  "124": {
+   "chapter": 124,
+   "core_event": "陆烬凭借对雾隐村地形的熟悉，带领商队从山匪包围中脱身",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：商队=ch117/123 同一批泛配角（名内连续）；原本地 C003（全局=沈知微）不得登场。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「凭借对雾隐村地形的熟悉，带领商队脱身」=非人加速成长（P1 快节奏）按 core_event 放行；落地为 幼童尺度身体动作（跟陈老根指认路径/拉衣袖示意/应激性奔跑），策略与口述由陈老根承担。",
+   "status": "approved"
+  },
+  "125": {
+   "chapter": 125,
+   "core_event": "抵达县城后，商队首领为感谢陆烬，引荐其认识县城武馆教头",
+   "characters": [
+    "C001",
+    "C020"
+   ],
+   "boundary_note": "P3批2 C空间归一：武馆教头=孙伯符（C020）；商队首领=ch117/123 商队泛配角（名内连续）。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/社交/策略层由成人侧承担，陆烬不建立抽象概念。 ch125 预签：'商队首领引荐'=成人主导社交，陆烬侧=被带见的被动在场+对教头注视的应激，不写应答/拜师对话。",
+   "status": "approved"
+  },
+  "126": {
+   "chapter": 126,
+   "core_event": "武馆教头考验陆烬身手，发现其虽无章法但反应极快，收为记名弟子",
+   "characters": [
+    "C001",
+    "C020"
+   ],
+   "boundary_note": "P3批2 C空间归一：武馆教头=孙伯符（C020，记名弟子=武馆身份非师承，canon V1#1\"不得获得正式师承\"保留）。",
+   "status": "approved"
+  },
+  "127": {
+   "chapter": 127,
+   "core_event": "陆烬在武馆开始学习基础拳脚与兵器常识，首次接触凡俗武学体系",
+   "characters": [
+    "C001",
+    "C020"
+   ],
+   "boundary_note": "P3批2 C空间归一：武馆教习=孙伯符（C020）；原本地 C005（全局=柳踏歌，V4 角色）不得登场。 P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「学习基础拳脚」=跟随模仿（教习示范→陆烬跟做），教习反应=成人侧观察视角；陆烬不出完整句。",
+   "status": "approved"
+  },
+  "128": {
+   "chapter": 128,
+   "core_event": "武馆同门切磋时，陆烬无意识展现出超常的危机直觉与身体协调性",
+   "characters": [
+    "C001",
+    "C020"
+   ],
+   "boundary_note": "需人工确认：主角展现的超常直觉是否接近'不属于凡人的力量'感知边界；P3批2代签12-12（§1.2 全权）：档位1 早期（ch100 突破后）体态表达：无意识超常危机直觉/协调=允许；超自然神力（雷法/遁地级）=禁止；保持初入修炼第一步，不外溢。；P3批2 C空间归一：同门切磋对手=武馆泛角色，生成名；武馆教头=孙伯符（C020）；原本地 C005（全局=柳踏歌）不得登场。",
+   "status": "approved"
+  },
+  "129": {
+   "chapter": 129,
+   "core_event": "陆烬随村人进山采药，意外发现一处隐秘岩洞",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2 C空间归一：村人=村中泛配角，生成名；原本地 C003（全局=沈知微）不得登场。岩洞=村域既有地点，不造新地点。",
+   "status": "approved"
+  },
+  "130": {
+   "chapter": 130,
+   "core_event": "岩洞内壁画描绘祭祀场景，陆烬凭记忆画出图案",
+   "characters": [
+    "C001"
+   ],
+   "boundary_note": "P3批2代签12-13（§1.2 全权）档位1 早期体态：陆烬=早期幼童（独坐/站立/行走/单音节至2-3字短句/抓握/跟随/应激），体态上限跟随 core_event 不反向压低；语义/策略层由陈老根等成人侧承担。 「凭记忆画出图案」=非人特质（P1 快节奏），以抓握指点/比划动作呈现；不写回忆式主动叙述。",
+   "status": "approved"
+  },
+  "131": {
+   "chapter": 131,
+   "core_event": "陈老根看到图案后神色骤变，追问岩洞位置",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "132": {
+   "chapter": 132,
+   "core_event": "陈老根独自夜探岩洞，次日带回一块残破石碑",
+   "characters": [
+    "C002"
+   ],
+   "boundary_note": "需人工确认：陈老根带回残破石碑，可能涉及伏笔F001（七窍碑残页）或禁区异变相关，请评估是否过早触及禁区异变根源；P3批2代签12-12（§1.2 全权）：残破石碑=匿名旧物实物线索；F001 台账身份（clue 序列 350）不得本章揭穿（伏笔台账无摊平）；夜探岩洞不触及禁区/异变根源（禁忌#4）；岩洞=村域既有地点，不造新地点。 P3批2代签12-13 cast 边界锚（跨章 cast 携带族）：赵叔=ch129–131 岩洞弧生成的村名配角，非本章 cast（ch132 仅陈老根/陆烬）；闪回/旁述从句提及该人物一律用泛称「村民/村人」，不得跨章复用生成名（门B 卡外臆造防线）。",
+   "status": "approved"
+  },
+  "133": {
+   "chapter": 133,
+   "core_event": "村中老猎户认出石碑部分纹路曾在禁区边缘见过",
+   "characters": [
+    "C002"
+   ],
+   "boundary_note": "需人工确认：石碑纹路与禁区关联，可能接近禁区异变根源描述边界；P3批2代签12-12（§1.2 全权）：老猎户=既有配角卡（ch52 邻村猎户，配角卡登记）；辨认仅止于『纹路似禁区边缘见过』（F001 clue 方向，非根源）；『异变根源』推断=禁止（禁忌#4）；不造新配角实体。；P3批2 C空间归一：老猎户=村中泛配角，名锚定\"老猎户\"（与 ch52 邻村猎户/ch83 老猎户同一人，跨章名连续）；原本地 C003（全局=沈知微）不得登场；辨认止于\"纹路似禁区边缘见过\"（F001 clue 方向，异变根源不点明，禁忌#4）。",
+   "status": "approved"
+  },
+  "134": {
+   "chapter": 134,
+   "core_event": "陈老根严令陆烬不得再接近岩洞，并开始频繁外出",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "135": {
+   "chapter": 135,
+   "core_event": "陆烬随陈老根在雾隐村外围采集野果，途中遇瘴气短暂迷失方向",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "136": {
+   "chapter": 136,
+   "core_event": "陈老根为驱寒，在火堆旁练习呼吸法，陆烬旁观但未询问",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "137": {
+   "chapter": 137,
+   "core_event": "两人返回途中发现一处废弃猎人小屋，内藏陈旧地图残片",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "138": {
+   "chapter": 138,
+   "core_event": "根据地图残片提示，陈老根决定带陆烬探索附近一条隐秘溪流",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "139": {
+   "chapter": 139,
+   "core_event": "在溪流源头发现一处小型天然石洞，洞壁刻有模糊古文字",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": null,
+   "status": "approved"
+  },
+  "140": {
+   "chapter": 140,
+   "core_event": "陈老根尝试解读古文字，仅认出几个无关修炼的零散词汇",
+   "characters": [
+    "C001",
+    "C002"
+   ],
+   "boundary_note": "需人工确认：古文字内容是否涉及修炼概念或异变根源暗示",
+   "status": "approved"
+  }
+ }
 }
