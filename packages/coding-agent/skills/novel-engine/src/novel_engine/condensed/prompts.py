@@ -75,10 +75,15 @@ DRAFT = """请生成本章完整叙事简写。必要事件必须体现在实际
 "cause":"动机/依据","outcome":"结果及信息变化",
  "payoff":{{可选爽点引爆设计：{{"type":"打脸|反转|升级|解压抑","release_of":"压抑来源或F编号","trigger":"引爆动作","intensity":1至5}}；本beat无爽点引爆则填null}}}}],
 "dialogue_intents":["谁对谁说什么、隐藏什么；无对白场景填空数组[]，字段必须存在，无需注明原因"],
+ "scene_role":"本场结构功能，六选一：建立/对抗/揭示/行动/过渡/释放（必填；批级节奏门按此校验）",
+ "dialogue_weight":"对白强度 0-3 整数（0=无对白 1=零星 2=实质对白交锋 3=对白推进章；必填）",
 "emotion":"情绪转折","end":"结束状态","expansion_weight":本场相对篇幅权重正整数（通常1至5）,
 "expansion_guidance":"扩写内容依据、详略、人物声线与不可变更事项"}}],
-"state_changes":[{{"entity":"人物名或F编号或world","key":"稳定具体的状态键",
-"before":已存前值或null,"after":"最终状态","evidence_beat":"事件链编号；多个依据用英文逗号分隔"}}],
+ "soft_must_keep":["本章扩写不可丢失的软性事实（关系阶段/悬念状态/关键位置）；字符串数组，可空[]。
+ 注意：道具的丢弃/拾取/转移等动作类状态变化不进本数组，必须走state_changes的P:实体+prop_action_type"],
+ "state_changes":[{{"entity":"人物名或F编号或world；具名道具用'P:道具名'前缀","key":"稳定具体的状态键",
+ "before":已存前值或null,"after":"最终状态","evidence_beat":"事件链编号；多个依据用英文逗号分隔",
+ "prop_action_type":"仅entity为P:道具项必填，七选一：丢弃/拾取/转移/毁弃/赠予/使用/损坏；人物或world项省略本字段"}}],
 持续决定、禁令或承诺（如"里屋门闩只开向内""某区域不得夜间进入"）不得只写进beat文本，
 须以kind:"rule"记入state_changes：{{"entity":"规则主体名","key":"规则稳定键","kind":"rule",
 "owner":"规则责任人物","commitment":"承诺/禁令的具体内容","exception":"允许的例外情形，无则省略本字段",

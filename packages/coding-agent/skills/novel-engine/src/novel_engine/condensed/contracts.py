@@ -377,6 +377,28 @@ def validate_chapter(chapter, plan, state, previous_day, known_cast=()):
     day = chapter.get("story_day")
     if isinstance(day, bool) or not isinstance(day, int) or day < previous_day:
         errors.append("故事时间必须为不倒退的整数天；确有成长需标记实际经过天数")
+    # ── Craft 层结构字段校验（12-31，零回归）：scene_role/dialogue_weight 非法 → 报错；
+    # state_changes 道具项（entity 前缀 P:）缺 prop_action_type → 报错；缺省（旧卡）→ 零回归。
+    _ROLE_ENUM = ("建立", "对抗", "揭示", "行动", "过渡", "释放")
+    _PROP_ACT_ENUM = ("丢弃", "拾取", "转移", "毁弃", "赠予", "使用", "损坏")
+    for _sc in chapter.get("scenes", []) or []:
+        if not isinstance(_sc, dict):
+            continue
+        _sid = _sc.get("id", "?")
+        _role = _sc.get("scene_role")
+        if _role is not None and _role not in _ROLE_ENUM:
+            errors.append(f"场景{_sid} scene_role 非法：{_role!r}（须为 {'/'.join(_ROLE_ENUM)}）")
+        _dw = _sc.get("dialogue_weight")
+        if _dw is not None and (isinstance(_dw, bool) or not isinstance(_dw, int) or not 0 <= _dw <= 3):
+            errors.append(f"场景{_sid} dialogue_weight 须为 0-3 整数，得到 {_dw!r}")
+    for _sc2 in chapter.get("state_changes", []) or []:
+        if not isinstance(_sc2, dict):
+            continue
+        _ent = str(_sc2.get("entity", ""))
+        if _ent.startswith("P:"):
+            if _sc2.get("prop_action_type") not in _PROP_ACT_ENUM:
+                errors.append(f"state_changes[{_ent}] 道具项 prop_action_type 缺失或非法"
+                              f"（须为 {'/'.join(_PROP_ACT_ENUM)}）")
     # Title must not contain stage-forbidden terms (e.g. ch9 title "吐纳").
     # 负向指令（"不命名X"）是 SYSTEM 第 6 条允许的边界说明，须剥离后再扫描。
     title = chapter.get("title", "")

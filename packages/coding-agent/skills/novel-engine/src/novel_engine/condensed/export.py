@@ -319,12 +319,22 @@ def export_chapter(store, number, canon, config):
     files["时间线摘要.md"] = _timeline_digest(store, number)
     files["canon锚点.md"] = _canon_anchors(canon)
     files["伏笔到期.md"] = _foreshadow_due(number)
+    # Craft 层（12-31）：项目根 craft_config.json 存在时，把 soft_must_keep（可注入面）
+    # 与道具状态切片（定死 D4：cast 结构化 ∪ holders_canon，current+最近 3 条 history）
+    # 注入扩写提示词尾部。hard_must_keep 恒不注入（定死 D1：注入=自我实现预言，检测失效）。
+    # 数据文件缺失/损坏 → 返回 ""（零回归：扩写提示词字节不变）。
+    try:
+        craft_notes = _craft_injection(chapter, store.root, number)
+    except Exception:
+        craft_notes = ""
     materials = "\n\n".join(f"## {name}\n{files[name]}" for name in
                                 ("全书设定.md", "文风指南.md", "情节里程碑.json", context_file,
                                  "章节简写.md", "场景扩写卡.json",
                                  "时间线摘要.md", "canon锚点.md", "伏笔到期.md")
                                 if name)
     files["扩写提示词.md"] = EXPANSION.format(target=plan["expanded_han"], scene_quotas=scene_quotas(chapter), materials=materials)
+    if craft_notes:
+        files["扩写提示词.md"] += "\n\n" + craft_notes
     files["验收提示词.md"] = CHECK.format(materials=materials)
     files["修订提示词.md"] = REVISE.format(materials=materials)
     for name, content in files.items():
@@ -369,6 +379,62 @@ def verify_export(directory):
         if not path.is_relative_to(directory.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError("expansion package checksum mismatch")
     return manifest
+
+
+def _craft_injection(chapter: dict, root, number: int) -> str:
+    """Craft 层确定性注入（12-31）：soft_must_keep + 道具状态切片 → 扩写提示词尾部。
+
+    数据源 = 项目根 craft_config.json / prop_state_history.json（P2 面 _craft_writeback 回写）：
+    - soft_must_keep：简写卡 LLM 填的关系阶段/悬念状态/位置项（可注入面；注入后 LLM 规避
+      丢失属预期——soft 项本身只告警不转硬，注入仅起提醒作用）；
+    - 道具切片（定死 D4）：该章结构化 cast ∪ 道具 holders_canon 命中道具 →
+      current + 最近 N 条 history（N 取 craft_config.fidelity_rules.prop_slice.recent_history_max，
+      缺省 3）；未命中道具不注入；
+    - hard_must_keep 永不注入（定死 D1）：注入即 G-FID 比对退化为自我实现预言。
+    缺失面：craft_config.json 不存在 → 整段不注入（零回归，提示词字节不变）；
+    prop_state_history.json 不存在/损坏 → 道具段空，soft 段照出。
+    """
+    root = Path(root)
+    cfg_path = root / "craft_config.json"
+    if not cfg_path.exists():
+        return ""
+    try:
+        cfg_doc = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    notes: list[str] = []
+    soft = []
+    card_soft = chapter.get("soft_must_keep")
+    if isinstance(card_soft, list):
+        soft.extend(str(x) for x in card_soft if isinstance(x, str))
+    elif isinstance(card_soft, str) and card_soft:
+        soft.append(card_soft)
+    for sc in chapter.get("state_changes", []) or []:
+        if isinstance(sc, dict) and sc.get("soft_must_keep"):
+            soft.append(str(sc["soft_must_keep"]))
+    if soft:
+        notes.append("【本章建议保留项（soft，提醒性非阻断；与正文冲突时以简写为准）】\n- " + "\n- ".join(soft))
+    props_doc_path = root / "prop_state_history.json"
+    if props_doc_path.exists():
+        try:
+            pd_ = json.loads(props_doc_path.read_text(encoding="utf-8"))
+        except Exception:
+            pd_ = {}
+        holders = {n for s in chapter.get("scenes", []) or [] if isinstance(s, dict)
+                   for n in (s.get("cast") or [])}
+        recent_n = int(cfg_doc.get("fidelity_rules", {}).get("prop_slice", {}).get("recent_history_max", 3))
+        for name, spec in (pd_.get("props") or {}).items():
+            if not isinstance(spec, dict):
+                continue
+            if name not in holders and spec.get("holders_canon") not in holders:
+                continue
+            hist = [h for h in (spec.get("history") or []) if isinstance(h, dict)][-recent_n:]
+            lines = [f"- {name}：现状「{spec.get('current', '（未登记）')}」"]
+            for h in hist:
+                lines.append(f"  · ch{h.get('ch', '?')} {h.get('action', '')} → {h.get('new_state', '')}"
+                             + (f"（{h.get('evidence_beat')}）" if h.get("evidence_beat") else ""))
+            notes.append("【道具状态台账（本章相关；正文与台账冲突时以台账为准，不得让已丢弃道具重现）】\n" + "\n".join(lines))
+    return "\n\n".join(notes)
 
 
 def archive_exports(root, destination, compact=False, start=1, end=None, regime=None, switch_point=None):
